@@ -172,13 +172,47 @@ end;
 
 procedure TLdapEditSession.BuildLocalChanges(var Changes: TLdapChangeDynArray);
 var
-  i: Integer;
-  WorkAttr: TLdapAttribute;
-  AttributeName: RawUtf8;
+  i, j: Integer;
+  initialAttr, WorkingAttr: TLdapAttribute;
+  value: RawByteString;
 begin
+  if not Assigned(fInitial) or not Assigned(fWorking) then
+    raise Exception.Create('LDAP edit session is not loaded');
+
   for i := 0 to fInitial.Count - 1 do
   begin
+    initialAttr := fInitial.Items[i];
+    if initialAttr.Count = 0 then
+      Continue;
+    WorkingAttr := fWorking.Find(initialAttr.AttributeName);
 
+    for j := 0 to initialAttr.Count - 1 do
+    begin
+      value := initialAttr.GetRaw(j);
+
+      if Assigned(WorkingAttr) then
+        if WorkingAttr.FindIndex(value) >= 0 then
+          continue;
+      AppendChange(Changes, fDN, initialAttr.AttributeName, lmoDelete, value);
+    end;
+  end;
+
+  for i := 0 to fWorking.Count - 1 do
+  begin
+    WorkingAttr := fWorking.Items[i];
+    if WorkingAttr.Count = 0 then
+      Continue;
+    initialAttr := fInitial.Find(WorkingAttr.AttributeName);
+
+    for j := 0 to WorkingAttr.Count - 1 do
+    begin
+      value := WorkingAttr.GetRaw(j);
+
+      if Assigned(initialAttr) then
+        if WorkingAttr.FindIndex(value) >= 0 then
+          continue;
+      AppendChange(Changes, fDN, WorkingAttr.AttributeName, lmoAdd, value);
+    end;
   end;
 end;
 
