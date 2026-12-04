@@ -19,6 +19,19 @@ type
     lpPresent
   );
 
+  TLdapAttributeLoadState = (
+    alsNotLoaded,
+    alsPartial,
+    alsComplete,
+    alsAccessDenied
+  );
+
+  TLdapAttributeLoadEntry = record
+    Name: RawUtf8;
+    State: TLdapAttributeLoadState;
+  end;
+  TLdapAttributeLoadEntries = Array of TLdapAttributeLoadEntry;
+
   TLdapSnapshot = (
     lsInitial,
     lsWorking
@@ -66,6 +79,14 @@ type
 
     fRevision: Int64;
 
+    fAttributeLoads: TLdapAttributeLoadEntries;
+    fFullDeleteNames: TRawUtf8DynArray;
+    fRequireCompleteSnapshots: Boolean;
+
+    function FullDeleteIndex(const Name: RawUtf8): Integer;
+    procedure RequireNotFullDelete(const Name: RawUtf8);
+    procedure CheckAttributeComplete(const Name: RawUtf8);
+
     function GetAttr(const Name: RawUtf8): TLdapAttribute;
     function GetValueStateIndex(const DN, Name: RawUtf8; const Value: RawByteString): Integer;
     function AttributeEqual(A, B: TLdapAttribute): Boolean;
@@ -90,6 +111,9 @@ type
     procedure AddValue(const Name: RawUtf8; const Value: RawByteString);
     procedure RemoveValue(const Name: RawUtf8; const Value: RawByteString);
     procedure ClearAttribute(const Name: RawUtf8);
+    procedure DeleteAttributeCompletely(const Name: RawUtf8);
+    procedure MarkAttributeLoadState(const Name: RawUtf8; State: TLdapAttributeLoadState);
+    function GetAttributeLoadState(const Name: RawUtf8): TLdapAttributeLoadState;
     procedure Restore(const Name: RawUtf8);
     procedure RestoreAll;
 
@@ -109,11 +133,38 @@ type
     function BuildChangeSet: TLdapChangeDynArray;
 
     property Revision: Int64 read fRevision;
+    property RequireCompleteSnapshots: Boolean read fRequireCompleteSnapshots write fRequireCompleteSnapshots;
   end;
 
 implementation
 
 { TLdapEditSession }
+
+function TLdapEditSession.FullDeleteIndex(const Name: RawUtf8): Integer;
+var
+  i: Integer;
+begin
+  result := -1;
+
+  for i := 0 to High(fFullDeleteNames) do
+    if fFullDeleteNames[i] = Name then
+    begin
+      result := i;
+      Exit;
+    end;
+end;
+
+procedure TLdapEditSession.RequireNotFullDelete(const Name: RawUtf8);
+begin
+  if FullDeleteIndex(Name) >= 0 then
+    raise Exception.Create('Restore attribute before editing after full delete');
+end;
+
+procedure TLdapEditSession.CheckAttributeComplete(const Name: RawUtf8);
+begin
+  if fRequireCompleteSnapshots and (GetAttributeLoadState(Name) <> alsComplete) then
+    raise Exception.Create(FormatUtf8('Incomplete LDAP snapshot for attribute: %', [Name]));
+end;
 
 function TLdapEditSession.GetAttr(const Name: RawUtf8): TLdapAttribute;
 begin
@@ -139,7 +190,8 @@ end;
 
 function TLdapEditSession.AttributeEqual(A, B: TLdapAttribute): Boolean;
 var
-  CountA, CountB, i: Integer;
+  CountA, CountB, i, j, HitsA, HitsB: Integer;
+  Value: RawByteString;
 begin
   result := False;
 
@@ -151,12 +203,29 @@ begin
   if Assigned(B) then
     CountB := B.Count;
 
-  if CountA <> CountB then
+  if (CountA <> CountB) then
     Exit;
 
+  if (CountA = 0) then
+  begin
+    result := True;
+    Exit;
+  end;
+
   for i := 0 to CountA - 1 do
-    if B.FindIndex(A.GetRaw(i)) < 0 then
+  begin
+    Value := A.GetRaw(i);
+    HitsA := 0;
+    HitsB := 0;
+    for j := 0 to CountA - 1 do
+      if A.GetRaw(j) = Value then
+        Inc(HitsA);
+    for j := 0 to CountB - 1 do
+      if B.GetRaw(j) = Value then
+        Inc(HitsB);
+    if HitsA <> HitsB then
       Exit;
+  end;
 
   result := True;
 end;
@@ -182,7 +251,7 @@ begin
   for i := 0 to fInitial.Count - 1 do
   begin
     initialAttr := fInitial.Items[i];
-    if initialAttr.Count = 0 then
+    if (FullDeleteIndex(initialAttr.AttributeName) >= 0) or (initialAttr.Count = 0) then
       Continue;
     WorkingAttr := fWorking.Find(initialAttr.AttributeName);
 
@@ -193,6 +262,7 @@ begin
       if Assigned(WorkingAttr) then
         if WorkingAttr.FindIndex(value) >= 0 then
           continue;
+      CheckAttributeComplete(initialAttr.AttributeName);
       AppendChange(Changes, fDN, initialAttr.AttributeName, lmoDelete, value);
     end;
   end;
@@ -211,7 +281,20 @@ begin
       if Assigned(initialAttr) then
         if WorkingAttr.FindIndex(value) >= 0 then
           continue;
+      CheckAttributeComplete(WorkingAttr.AttributeName);
       AppendChange(Changes, fDN, WorkingAttr.AttributeName, lmoAdd, value);
+    end;
+  end;
+  for i := 0 to High(fFullDeleteNames) do
+  begin
+    CheckAttributeComplete(fFullDeleteNames[i]);
+    if Assigned(fInitial.Find(fFullDeleteNames[i])) then
+    begin
+      SetLength(Changes, Length(Changes) + 1);
+      Changes[High(Changes)].DN := fDN;
+      Changes[High(Changes)].AttributeName := fFullDeleteNames[i];
+      Changes[High(Changes)].Operation := lmoDelete;
+      Changes[High(Changes)].Values := nil;
     end;
   end;
 end;
@@ -287,6 +370,9 @@ begin
   fInitial := nil;
   fWorking := nil;
   fExternalValueStates := nil;
+  fAttributeLoads := nil;
+  fFullDeleteNames := nil;
+  fRequireCompleteSnapshots := False;
 end;
 
 destructor TLdapEditSession.Destroy;
@@ -350,6 +436,7 @@ procedure TLdapEditSession.SetValue(const Name: RawUtf8;
 var
   Attr: TLdapAttribute;
 begin
+  RequireNotFullDelete(Name);
   Attr := GetAttr(Name);
   Attr.Add(Value, aoReplaceValue);
   Inc(fRevision);
@@ -361,6 +448,7 @@ var
   Attr: TLdapAttribute;
   i: Integer;
 begin
+  RequireNotFullDelete(Name);
   Attr := GetAttr(Name);
   Attr.Clear;
   for i := 0 to Length(Values) - 1 do
@@ -373,6 +461,7 @@ procedure TLdapEditSession.AddValue(const Name: RawUtf8;
 var
   Attr: TLdapAttribute;
 begin
+  RequireNotFullDelete(Name);
   Attr := GetAttr(Name);
   Attr.Add(Value, aoNoDuplicateValue);
   Inc(fRevision);
@@ -386,6 +475,7 @@ var
   Idx: PtrInt;
   i: Integer;
 begin
+  RequireNotFullDelete(Name);
   Attr := fWorking.Find(Name);
   if not Assigned(Attr) then
     Exit;
@@ -409,6 +499,7 @@ end;
 
 procedure TLdapEditSession.ClearAttribute(const Name: RawUtf8);
 begin
+  RequireNotFullDelete(Name);
   if not Assigned(fWorking.Find(Name)) then
     Exit;
 
@@ -416,10 +507,70 @@ begin
   Inc(fRevision);
 end;
 
+procedure TLdapEditSession.DeleteAttributeCompletely(const Name: RawUtf8);
+var
+  i: SizeInt;
+begin
+  if not Assigned(fInitial) then
+    raise Exception.Create('LDAP edit session is not loaded');
+  if Name = '' then
+    raise Exception.Create('Empty attribute name');
+  if FullDeleteIndex(Name) >= 0 then
+    Exit;
+  if not Assigned(fInitial.Find(Name)) then
+    Exit;
+  fWorking.Delete(Name);
+  i := Length(fFullDeleteNames);
+  SetLength(fFullDeleteNames, i + 1);
+  fFullDeleteNames[i] := Name;
+  Inc(fRevision);
+end;
+
+procedure TLdapEditSession.MarkAttributeLoadState(const Name: RawUtf8;
+  State: TLdapAttributeLoadState);
+var
+  i: Integer;
+begin
+  if not Assigned(fInitial) or (Name = '') then
+    raise Exception.Create('Load the session and specify an attribute');
+  for i := 0 to High(fAttributeLoads) do
+    if fAttributeLoads[i].Name = Name then
+    begin
+      fAttributeLoads[i].State := State;
+      Exit;
+    end;
+  i := Length(fAttributeLoads);
+  SetLength(fAttributeLoads, i + 1);
+  fAttributeLoads[i].Name := Name;
+  fAttributeLoads[i].State := State;
+end;
+
+function TLdapEditSession.GetAttributeLoadState(const Name: RawUtf8
+  ): TLdapAttributeLoadState;
+var
+  i: Integer;
+begin
+  result := alsNotLoaded;
+  for i := 0 to High(fAttributeLoads) do
+    if fAttributeLoads[i].Name = Name then
+    begin
+      result := fAttributeLoads[i].State;
+      Exit;
+    end;
+end;
+
 procedure TLdapEditSession.Restore(const Name: RawUtf8);
 var
   Attr, InitialAttr: TLdapAttribute;
+  i, j: Integer;
 begin
+  i := FullDeleteIndex(Name);
+  if (i >= 0) then
+  begin
+    for j := 0 to High(fFullDeleteNames) - 1 do
+      fFullDeleteNames[j] := fFullDeleteNames[j + 1];
+    SetLength(fFullDeleteNames, Length(fFullDeleteNames) - 1);
+  end;
   InitialAttr := fInitial.Find(Name);
   if not Assigned(InitialAttr) then
     fWorking.Delete(Name)
@@ -437,6 +588,7 @@ var
 begin
   FreeAndNil(fWorking);
   fWorking := TLdapAttributeList(fInitial.Clone);
+  fFullDeleteNames := nil;
 
   for i := 0 to High(fExternalValueStates) do
     fExternalValueStates[i].WorkingPresence := fExternalValueStates[i].InitialPresence;
@@ -553,6 +705,9 @@ begin
     if IsModified(fWorking.Items[i].AttributeName) then
       Exit;
 
+  if Length(fFullDeleteNames) > 0 then
+    Exit;
+
   for i := 0 to High(fExternalValueStates) do
     if fExternalValueStates[i].InitialPresence <> fExternalValueStates[i].WorkingPresence then
       Exit;
@@ -563,12 +718,14 @@ end;
 
 function TLdapEditSession.IsModified(const Name: RawUtf8): Boolean;
 begin
-  result := not AttributeEqual(fInitial.Find(Name), fWorking.Find(Name));
+  result := (FullDeleteIndex(Name) >= 0) or not AttributeEqual(fInitial.Find(Name), fWorking.Find(Name));
 end;
 
 function TLdapEditSession.BuildChangeSet: TLdapChangeDynArray;
 begin
   result := nil;
+  if not Assigned(fInitial) or not Assigned(fWorking) then
+    raise Exception.Create('LDAP edit session is not loaded');
 
   BuildLocalChanges(result);
   BuildExternalChanges(result);
