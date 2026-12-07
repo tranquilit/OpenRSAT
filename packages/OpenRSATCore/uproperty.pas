@@ -608,8 +608,12 @@ begin
   result := False;
 
   ChangesApplier := TLdapChangeApplier.Create(LdapClient, fEditSession.BuildChangeSet);
-  if not ChangesApplier.Apply then
-    raise Exception.Create('Some applies failed');
+  try
+    if not ChangesApplier.Apply then
+      raise Exception.Create('Some applies failed');
+  finally
+    FreeAndNil(ChangesApplier);
+  end;
 
   LdapObject := LdapClient.SearchObject(distinguishedName, '', ['*']);
   if not Assigned(LdapObject) then

@@ -262,7 +262,7 @@ begin
   while (Length(fChanges) > 0) do
     if not ApplyNextDN then
       Exit;
-  result := False;
+  result := True;
 end;
 
 { TLdapEditSession }
@@ -529,7 +529,6 @@ procedure TLdapEditSession.Load(const Attributes: TLdapAttributeList;
 var
   i, idx: Integer;
   AttributeName: RawUtf8;
-  Attr: TLdapAttribute;
 
   procedure LoadAttr(const AttrList: TLdapAttributeList; const AttributeName: RawUtf8; const NewAttr: TLdapAttribute);
   var
