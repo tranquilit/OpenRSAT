@@ -57,10 +57,38 @@ type
   // Représente un ensemble de changement LDAP
   TLdapChangeDynArray = Array of TLdapChange;
 
+  TLdapDNChangeSet = record
+    DN: RawUtf8;
+    Changes: TLdapChangeDynArray;
+  end;
+  TLdapDNChangeSetDynArray = Array of TLdapDNChangeSet;
+
+  TLdapChangeError = record
+    LdapMessage: RawUtf8;
+    LdapCode: Integer;
+    DistinguishedName: RawUtf8;
+  end;
+  TLdapChangeErrors = Array of TLdapChangeError;
+
   // Représente l'état d'application des changements. Permet de mettre à jour l'état initial à partir des modifications effectué
   // Gère les erreurs pour ne pas les comptabilisé comme modifié
-  TLdapChangeApplier = class
 
+  { TLdapChangeApplier }
+
+  TLdapChangeApplier = class
+  private
+    fLdapClient: TLdapClient;
+    fChanges: TLdapChangeDynArray;
+    fErrors: TLdapChangeErrors;
+
+    procedure AddError(const LdapMessage: RawUtf8; LdapCode: Integer; const DistinguishedName: RawUtf8);
+    function ApplyNextDN: Boolean;
+  public
+    constructor Create(const LdapClient: TLdapClient; const Changes: TLdapChangeDynArray);
+
+    function Apply: Boolean;
+
+    property Errors: TLdapChangeErrors read fErrors;
   end;
 
 //function ComputeAttributeDiff(const DN: RawUtf8; const Initial, Working: TLdapAttributeList): TLdapChangeDynArray;
@@ -141,6 +169,101 @@ type
   end;
 
 implementation
+uses
+  mormot.core.os.security;
+
+{ TLdapChangeApplier }
+
+procedure TLdapChangeApplier.AddError(const LdapMessage: RawUtf8;
+  LdapCode: Integer; const DistinguishedName: RawUtf8);
+var
+  Count: Integer;
+begin
+  Count := Length(fErrors);
+  SetLength(fErrors, Count + 1);
+  fErrors[Count].LdapMessage := LdapMessage;
+  fErrors[Count].LdapCode := LdapCode;
+  fErrors[Count].DistinguishedName := DistinguishedName;
+end;
+
+function TLdapChangeApplier.ApplyNextDN: Boolean;
+var
+  DN: RawUtf8;
+  i, j: Integer;
+  Modifications: TAsnObjects;
+  ValuesAsn: TAsnObject;
+begin
+  if Length(fChanges) = 0 then
+  begin
+    result := True;
+    Exit;
+  end;
+  result := False;
+
+  if not Assigned(fLdapClient) then
+    raise Exception.Create('Missing LDAP client');
+
+  DN := fChanges[0].DN;
+
+  if DN = '' then
+    raise Exception.Create('Empty distinguishedName');
+
+  Modifications := nil;
+  for i := 0 to High(fChanges) do
+  begin
+    if fChanges[i].DN <> DN then
+      Continue;
+
+    if fChanges[i].AttributeName = '' then
+      raise Exception.Create('Empty LDAP attribute name');
+
+    if (fChanges[i].Operation = lmoAdd) and (Length(fChanges[i].Values) = 0) then
+      raise Exception.Create('LDAP add without values');
+
+    ValuesAsn := '';
+
+    for j := 0 to High(fChanges[i].Values) do
+      AsnAdd(ValuesAsn, fChanges[i].Values[j], ASN1_OCTSTR);
+
+    AsnAddItem(Modifications, Modifier(fChanges[i].Operation, Asn(ASN1_SEQ, [AsnOctStr(fChanges[i].AttributeName), AsnSetOf(ValuesAsn)])));
+  end;
+
+  if not fLdapClient.Modify(DN, Modifications) then
+  begin
+    AddError(fLdapClient.ResultString, fLdapClient.ResultCode, DN);
+    Exit;
+  end;
+
+  for i := High(fChanges) downto 0 do
+    if fChanges[i].DN = DN then
+      Delete(fChanges, i, 1);
+
+  result := True;
+end;
+
+constructor TLdapChangeApplier.Create(const LdapClient: TLdapClient;
+  const Changes: TLdapChangeDynArray);
+var
+  i: Integer;
+begin
+  fLdapClient := LdapClient;
+
+  SetLength(fChanges, Length(Changes));
+  for i := 0 to High(Changes) do
+  begin
+    fChanges[i] := Changes[i];
+    fChanges[i].Values := Copy(Changes[i].Values, 0, Length(Changes[i].Values));
+  end;
+end;
+
+function TLdapChangeApplier.Apply: Boolean;
+begin
+  result := False;
+  while (Length(fChanges) > 0) do
+    if not ApplyNextDN then
+      Exit;
+  result := False;
+end;
 
 { TLdapEditSession }
 
@@ -390,22 +513,23 @@ end;
 procedure TLdapEditSession.Load(const DN: RawUtf8;
   Attributes: TLdapAttributeList);
 begin
+  if (DN = '') then
+    raise Exception.Create('Empty DN');
+  if not Assigned(Attributes) then
+    raise Exception.Create('Missing attributes');
   if Assigned(fInitial) or Assigned(fWorking) then
     raise Exception.Create('Already loaded');
   fDN := DN;
   fInitial := TLdapAttributeList(Attributes.Clone);
   fWorking := TLdapAttributeList(Attributes.Clone);
-
-  if (DN <> fDN) then
-    raise Exception.Create('Invalid DN');
 end;
 
 procedure TLdapEditSession.Load(const Attributes: TLdapAttributeList;
   PreserveLocalChanges: Boolean);
 var
-  i: Integer;
-  Attr: TLdapAttribute;
+  i, idx: Integer;
   AttributeName: RawUtf8;
+  Attr: TLdapAttribute;
 
   procedure LoadAttr(const AttrList: TLdapAttributeList; const AttributeName: RawUtf8; const NewAttr: TLdapAttribute);
   var
@@ -423,6 +547,7 @@ begin
   if not Assigned(fInitial) or not Assigned(fWorking) then
     raise Exception.Create('Missing initial loading');
 
+
   for i := 0 to Attributes.Count - 1 do
   begin
     AttributeName := Attributes.Items[i].AttributeName;
@@ -430,10 +555,13 @@ begin
     begin
       LoadAttr(fInitial, AttributeName, Attributes.Items[i]);
       LoadAttr(fWorking, AttributeName, Attributes.Items[i]);
+      idx := FullDeleteIndex(AttributeName);
+      if (idx >= 0) then
+        Delete(fFullDeleteNames, idx, 1);
       Continue;
     end;
 
-    if fInitial.Find(AttributeName).Compare(Attributes.Items[i]) <> 0 then
+    if not AttributeEqual(fInitial.Find(AttributeName), Attributes.Items[i]) then
       raise Exception.Create(FormatUtf8('LDAP concurrent change for attribute with local changes: %', [AttributeName]));
   end;
 end;
@@ -694,7 +822,7 @@ begin
     fExternalValueStates[i].DN := DN;
     fExternalValueStates[i].AttributeName := Name;
     fExternalValueStates[i].Value := Value;
-    fExternalValueStates[i].InitialPresence := lpUnknown;
+    fExternalValueStates[i].InitialPresence := lpAbsent;
   end;
   fExternalValueStates[i].WorkingPresence := Presence;
   Inc(fRevision);

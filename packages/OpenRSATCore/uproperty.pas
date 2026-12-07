@@ -602,24 +602,14 @@ end;
 
 function TProperty.ApplyModification: Boolean;
 var
-  i, j: Integer;
-  Changes: TLdapChangeDynArray;
   LdapObject: TLdapResult;
+  ChangesApplier: TLdapChangeApplier;
 begin
-  Changes := fEditSession.BuildChangeSet;
+  result := False;
 
-  for i := 0 to High(Changes) do
-  begin
-    if not Assigned(Changes[i].Values) and (Changes[i].Operation = lmoDelete) then
-    begin
-      if not LdapClient.Modify(Changes[i].DN, lmoDelete, Changes[i].AttributeName, '') then
-        raise Exception.Create('Fail to modify');
-      Continue;
-    end;
-    for j := 0 to High(Changes[i].Values) do
-      if not LdapClient.Modify(Changes[i].DN, Changes[i].Operation, Changes[i].AttributeName, Changes[i].Values[j]) then
-        raise Exception.Create('Fail to modify');
-  end;
+  ChangesApplier := TLdapChangeApplier.Create(LdapClient, fEditSession.BuildChangeSet);
+  if not ChangesApplier.Apply then
+    raise Exception.Create('Some applies failed');
 
   LdapObject := LdapClient.SearchObject(distinguishedName, '', ['*']);
   if not Assigned(LdapObject) then
@@ -628,6 +618,7 @@ begin
   FreeAndNil(fEditSession);
   fEditSession := TLdapEditSession.Create;
   fEditSession.Load(LdapObject.ObjectName, LdapObject.Attributes);
+  result := True;
 end;
 
 function TProperty.GetAllReadable(Name: RawUtf8): TRawUtf8DynArray;
