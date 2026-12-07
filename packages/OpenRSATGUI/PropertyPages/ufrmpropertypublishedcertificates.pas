@@ -273,7 +273,7 @@ begin
     else
       fCertificateAttribute := 'userCertificate';
 
-    UserCertificate := fProperty.Get(fCertificateAttribute);
+    UserCertificate := fProperty.EditSession.Get(fCertificateAttribute);
     if not Assigned(UserCertificate) then
       Exit;
     Row.Init();

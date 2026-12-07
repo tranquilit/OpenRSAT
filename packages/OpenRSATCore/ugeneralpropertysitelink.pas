@@ -96,7 +96,7 @@ end;
 
 function TGeneralPropertySiteLink.FindAttribute(Attribute: RawUtf8): TLdapAttribute;
 begin
-  Result := fProperty.Get(Attribute);
+  Result := fProperty.EditSession.Get(Attribute);
 end;
 
 function TGeneralPropertySiteLink.FindAttribute(Attribute: RawUtf8; LdapResult: TLdapResult): TLdapAttribute;

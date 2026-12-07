@@ -124,12 +124,12 @@ end;
 
 function TGeneralPropertyNTDSDSA.IsGlobalCatalog: Boolean;
 begin
-  Result := fProperty.Attributes.Find('options').GetReadable() = '1';
+  Result := fProperty.EditSession.GetReadable('options') = '1';
 end;
 
 function TGeneralPropertyNTDSDSA.GetPolicyDistinguishedName: RawUtf8;
 begin
-  Result := fProperty.Attributes.Find('queryPolicyObject').GetReadable();
+  result := fProperty.EditSession.GetReadable('queryPolicyObject');
 end;
 
 function TGeneralPropertyNTDSDSA.GetAttributeName(Attr: TLdapAttributeList): RawUtf8;

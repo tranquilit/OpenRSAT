@@ -243,12 +243,12 @@ begin
   fProperty := Props;
 
   Edit_CanonicalName.Text := fProperty.canonicalName;
-  ObjectClassAttribute := fProperty.Attributes.Find('objectClass');
+  ObjectClassAttribute := fProperty.EditSession.Get('objectClass');
   Edit_ObjectClass.Text := ObjectClassAttribute.GetReadable(ObjectClassAttribute.Count - 1);
   Edit_WhenCreated.Text := DateTimetoStr(UniversalTimeToLocal(fProperty.whenCreated));
   Edit_WhenChanged.Text := DateTimetoStr(UniversalTimeToLocal(fProperty.whenChanged));
-  Edit_USNActual.Text := fProperty.Attributes.Find('uSNChanged').GetReadable();
-  Edit_USNOriginal.Text := fProperty.Attributes.Find('uSNCreated').GetReadable();
+  Edit_USNActual.Text := fProperty.EditSession.GetReadable('uSNChanged');
+  Edit_USNOriginal.Text := fProperty.EditSession.GetReadable('uSNCreated');
 
   CheckBox_Protection.Checked := fPropertyObject.IsProtected(fProperty);
 

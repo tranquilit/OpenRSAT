@@ -743,7 +743,9 @@ begin
 
   // Fill Attributes
   if Ldap.SearchResult.Count > 0 then
-    fProperty.Attributes := Ldap.SearchResult.Items[0].Attributes;
+  begin
+    fProperty.EditSession.Load(LdapClient.SearchResult.Items[0].ObjectName, LdapClient.SearchResult.Items[0].Attributes);
+  end;
 end;
 
 procedure TVisProperties.LoadView;

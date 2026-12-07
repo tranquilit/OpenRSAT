@@ -211,7 +211,7 @@ var
   end;
 
 begin
-  AppliesToAttribute := fProperty.Get('msDS-PSOAppliesTo');
+  AppliesToAttribute := fProperty.EditSession.Get('msDS-PSOAppliesTo');
   if not Assigned(AppliesToAttribute) then
     Exit;
 
@@ -271,7 +271,7 @@ var
 begin
   TisGrid_AppliesTo.Clear;
 
-  AppliesTo := fProperty.Get('msDS-PSOAppliesTo');
+  AppliesTo := fProperty.EditSession.Get('msDS-PSOAppliesTo');
   if Assigned(AppliesTo) then
   begin
     Filter := '';

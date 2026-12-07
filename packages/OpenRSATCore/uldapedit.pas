@@ -105,6 +105,8 @@ type
     function GetReadable(const Name: RawUtf8; index: Integer = 0): RawUtf8;
     function GetAllRaw(const Name: RawUtf8): TRawByteStringDynArray;
     function GetAllReadable(const Name: RawUtf8): TRawUtf8DynArray;
+    function Get(const Name: RawUtf8): TLdapAttribute;
+    function GetVariant(const Name: RawUtf8): Variant;
 
     procedure SetValue(const Name: RawUtf8; const Value: RawByteString);
     procedure SetValues(const Name: RawUtf8; const Values: TRawByteStringDynArray);
@@ -385,13 +387,28 @@ end;
 
 procedure TLdapEditSession.Load(const DN: RawUtf8;
   Attributes: TLdapAttributeList);
+var
+  i: Integer;
+  Attr: TLdapAttribute;
 begin
-  if Assigned(fInitial) or Assigned(fWorking) then
-    raise Exception.Create('Already loaded');
+  if not Assigned(fInitial) and not Assigned(fWorking) then
+  begin
+    fDN := DN;
+    fInitial := TLdapAttributeList(Attributes.Clone);
+    fWorking := TLdapAttributeList(Attributes.Clone);
+    Exit;
+  end;
+  if (DN <> fDN) then
+    raise Exception.Create('Invalid DN');
 
-  fDN := DN;
-  fInitial := TLdapAttributeList(Attributes.Clone);
-  fWorking := TLdapAttributeList(Attributes.Clone);
+  for i := 0 to Attributes.Count - 1 do
+  begin
+    Attr := fInitial.Find(Attributes.Items[i].AttributeName);
+    if not Assigned(Attr) then
+      Attr := fInitial.Add(Attributes.Items[i].AttributeName);
+    Attr.Clear;
+    Attr.AddFrom(Attributes.Items[i]);
+  end;
 end;
 
 function TLdapEditSession.GetRaw(const Name: RawUtf8; Index: Integer
@@ -429,6 +446,16 @@ var
 begin
   Values := fWorking.Find(Name).GetAllReadable;
   result := Copy(Values, 0, Length(Values));
+end;
+
+function TLdapEditSession.Get(const Name: RawUtf8): TLdapAttribute;
+begin
+  result := fWorking.Find(Name);
+end;
+
+function TLdapEditSession.GetVariant(const Name: RawUtf8): Variant;
+begin
+  result := Get(Name).GetVariant();
 end;
 
 procedure TLdapEditSession.SetValue(const Name: RawUtf8;

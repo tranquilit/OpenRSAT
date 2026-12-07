@@ -133,7 +133,7 @@ var
   Attribute: TLdapAttribute;
   i: Integer;
 begin
-  Attribute := fProperty.Get(List_Attributes.FocusedRow^.S['attribute']);
+  Attribute := fProperty.EditSession.Get(List_Attributes.FocusedRow^.S['attribute']);
 
   vis := TVisAttributeEditor.Create(self, Attribute, List_Attributes.FocusedRow^.S['attribute']);
   try
@@ -244,7 +244,7 @@ begin
       if (not MenuItem1.Checked) or (MenuItem1.Checked and Assigned(value)) then
       begin
         Row.AddOrUpdateValue('attribute', Attribute);
-        Row.AddOrUpdateValue('value', fProperty.GetVariant(Attribute));
+        Row.AddOrUpdateValue('value', fProperty.EditSession.GetVariant(Attribute));
         List_Attributes.Data.AddItem(Row);
         Row.Clear;
       end;

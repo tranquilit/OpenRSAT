@@ -116,7 +116,7 @@ end;
 function TGeneralPropertySiteLinkBridge.FindAttribute(Attribute: RawUtf8): TLdapAttribute;
 begin
   if Assigned(fProperty) then
-    Result := fProperty.Attributes.Find(Attribute)
+    Result := fProperty.EditSession.Get(Attribute)
   else
     Result := nil;
 end;

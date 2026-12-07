@@ -95,7 +95,7 @@ begin
 
   Edit_Name.Text := fProperty.name;
   Edit_Description.Text := fProperty.description;
-  att := fProperty.Attributes.Find('interSiteTopologyGenerator');
+  att := fProperty.EditSession.Get('interSiteTopologyGenerator');
   if Assigned(att) then
   begin
     Edit_Server.Text := RemoveCN(GetArgByPosition(att.GetReadable, 2));

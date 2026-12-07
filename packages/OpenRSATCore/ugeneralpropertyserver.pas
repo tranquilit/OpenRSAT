@@ -112,7 +112,7 @@ end;
 
 function TGeneralPropertyServer.FindAttribute(Attribute: RawUtf8): TLdapAttribute;
 begin
-  Result := fProperty.Attributes.Find(Attribute);
+  Result := fProperty.EditSession.Get(Attribute);
 end;
 
 function TGeneralPropertyServer.FindAttribute(Attribute: RawUtf8; LdapResult: TLdapResult): TLdapAttribute;

@@ -34,7 +34,7 @@ implementation
 
 function TGeneralPropertyNTDSLogic.FindAttribute(Attribute: RawUtf8): TLdapAttribute;
 begin
-  Result := fProperty.Get(Attribute);
+  Result := fProperty.EditSession.Get(Attribute);
 end;
 
 function TGeneralPropertyNTDSLogic.GetByteFromAttribute(Attribute: TLdapAttribute): RawByteString;

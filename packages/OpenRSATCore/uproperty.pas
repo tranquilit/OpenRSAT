@@ -13,6 +13,7 @@ uses
   mormot.net.ldap,
   ucommon,
   ursatldapclient,
+  uldapedit,
   ursat;
 
 type
@@ -50,8 +51,10 @@ type
 
   TProperty = class
   private
-    fModifiedAttributes, fAttributes: TLdapAttributeList;
-    fTempModify: TDocVariantData;
+    fEditSession: TLdapEditSession;
+
+    //fModifiedAttributes, fAttributes: TLdapAttributeList;
+    //fTempModify: TDocVariantData;
 
     fRSAT: TRSAT;
 
@@ -63,11 +66,6 @@ type
     function GetManagerName: RawUtf8;
     function GetSiteFromServerReference: RawUtf8;
     function GetSubnetsFromSiteObject: TRawUtf8DynArray;
-    procedure UpdateMemberOf(MemberOfList: TRawUtf8DynArray; AddModify: Boolean = True);
-
-    function ApplyAttributeDifference: Boolean;
-    function ApplyAttributeDifference(AttributeName: RawUtf8): Boolean;
-    function ApplyTempModification: Boolean;
   public
     /// TProperty default constructor.
     /// ARSAT: Provide an access to TRSAT instance.
@@ -87,17 +85,12 @@ type
     function GetReadable(Name: RawUtf8; index: Integer = 0): RawUtf8;
     /// Retrieve a raw value at a given index of an attribute.
     function GetRaw(Name: RawUtf8; index: Integer = 0): RawByteString;
-    /// Retrieve an attribute by name.
-    function Get(Name: RawUtf8): TLdapAttribute;
-    /// Retrieve a variant value of an attribute.
-    function GetVariant(Name: RawUtf8): variant;
+    function SearchObject(const AttributeNames: TRawUtf8DynArray): Boolean;
 
     /// Add a value to an attribute by name.
     procedure Add(Name: RawUtf8; Value: RawUtf8; Option: TLdapAddOption = aoReplaceValue);
     /// Restore the default value of an attribute by name.
     procedure Restore(Name: RawUtf8);
-    /// Retrieve defined attributes from an active directory.
-    procedure SearchObject(Attributes: TRawUtf8DynArray);
 
     procedure AddMemberOf(MemberOfList: TRawUtf8DynArray);
     procedure DeleteMemberOf(MemberOfList: TRawUtf8DynArray);
@@ -129,9 +122,6 @@ type
     procedure AddNTAuthCertificate(Cert: RawByteString);
     procedure DelNTAuthCertificate(Cert: RawByteString);
 
-    procedure UpdateTempModify(DN, AttributeName: RawUtf8; AttributeValue: RawByteString; ModifyOption: TLdapModifyOp);
-    function GetTempModify(DN, AttributeName: RawUtf8; ModifyOption: TLdapModifyOp): TRawByteStringDynArray;
-
     procedure UserAccountControlExclude(UserAccountControl: TUserAccountControl);
     procedure UserAccountControlInclude(UserAccountControl: TUserAccountControl);
     procedure msDSSupportedEncryptionTypeInclude(msDSSupportedEncrytionType: TMsdsSupportedEncryptionType);
@@ -154,7 +144,6 @@ type
     function GetSecurityDescriptor: PSecurityDescriptor;
     function GetwhenChanged: TDateTime;
     function GetwhenCreated: TDateTime;
-    procedure SetAttributes(AValue: TLdapAttributeList);
     procedure SetCN(AValue: RawUtf8);
     procedure Setdescription(AValue: RawUtf8);
     procedure SetdistinguishedName(AValue: RawUtf8);
@@ -171,7 +160,7 @@ type
     property RSAT: TRSAT read fRSAT write fRSAT;
     property LdapClient: TRsatLdapClient read GetLdapClient;
 
-    property Attributes: TLdapAttributeList read fAttributes write SetAttributes;
+    property EditSession: TLdapEditSession read fEditSession;
     property sAMAccountName: RawUtf8 read GetsAMAccountName write SetsAMAccountName;
     property distinguishedName: RawUtf8 read GetdistinguishedName write SetdistinguishedName;
     property canonicalName: RawUtf8 read GetcanonicalName;
@@ -231,9 +220,11 @@ function BuildLAPSPassword(const Account: RawUtf8; const Password: RawUtf8;
 var
   PasswordData: TDocVariantData;
 begin
+  result := '';
   PasswordData.Init(JSON_FAST);
   PasswordData.U['n'] := Account;
   PasswordData.U['p'] := Password;
+  result := PasswordData.ToJson;
 end;
 
 { TProperty }
@@ -293,13 +284,14 @@ end;
 
 function TProperty.GetobjectType: RawUtf8;
 var
-  Attribute: TLdapAttribute;
+  Values: TRawUtf8DynArray;
+  Count: SizeInt;
 begin
   result := '';
-  Attribute := Get('objectClass');
-  if not Assigned(Attribute) or (Attribute.Count <= 0) then
-    Exit;
-  result := Attribute.GetReadable(Attribute.Count - 1);
+  Values := GetAllReadable('objectClass');
+  Count := Length(Values);
+  if Count > 0 then
+    result := Values[Count - 1];
 end;
 
 function TProperty.GetsAMAccountName: RawUtf8;
@@ -324,20 +316,6 @@ end;
 function TProperty.GetwhenCreated: TDateTime;
 begin
   result := LdapToDate(GetReadable('whenCreated'));
-end;
-
-procedure TProperty.SetAttributes(AValue: TLdapAttributeList);
-begin
-  if Assigned(fModifiedAttributes) then
-    FreeAndNil(fModifiedAttributes);
-  if Assigned(fAttributes) then
-    FreeAndNil(fAttributes);
-
-  if not Assigned(AValue) then
-    Exit;
-
-  fModifiedAttributes := TLdapAttributeList.Create;
-  fAttributes := TLdapAttributeList(AValue.Clone);
 end;
 
 procedure TProperty.SetCN(AValue: RawUtf8);
@@ -414,127 +392,41 @@ begin
 end;
 
 function TProperty.GetReadable(Name: RawUtf8; index: Integer): RawUtf8;
-var
-  Attribute: TLdapAttribute;
 begin
-  result := '';
-  Attribute := fModifiedAttributes.Find(Name);
-  if Assigned(Attribute) then
-    Attribute.GetReadable(index, result)
-  else
-    fAttributes.Find(Name).GetReadable(index, result);
+  result := fEditSession.GetReadable(Name, Index);
 end;
 
 function TProperty.GetRaw(Name: RawUtf8; index: Integer): RawByteString;
-var
-  Attribute: TLdapAttribute;
 begin
-  Attribute := fModifiedAttributes.Find(Name);
-  if Assigned(Attribute) then
-    result := Attribute.GetRaw(index)
-  else
-    result := fAttributes.Find(Name).GetRaw(index);
+  result := fEditSession.GetRaw(Name, Index);
 end;
 
-function TProperty.Get(Name: RawUtf8): TLdapAttribute;
-begin
-  result := fModifiedAttributes.Find(Name);
-  if not Assigned(result) then
-    result := fAttributes.Find(Name);
-end;
-
-function TProperty.GetVariant(Name: RawUtf8): variant;
+function TProperty.SearchObject(const AttributeNames: TRawUtf8DynArray
+  ): Boolean;
 var
-  Attribute: TLdapAttribute;
+  Obj: TLdapResult;
 begin
-  Attribute := fModifiedAttributes.Find(Name);
-  if not Assigned(Attribute) then
-    Attribute := fAttributes.Find(Name);
-  result := Attribute.GetVariant();
+  result := false;
+
+  Obj := LdapClient.SearchObject(distinguishedName, '', AttributeNames, lssBaseObject);
+  if not Assigned(Obj) then
+    Exit;
+
+  fEditSession.Load(distinguishedName, Obj.Attributes);
 end;
 
 procedure TProperty.Add(Name: RawUtf8; Value: RawUtf8; Option: TLdapAddOption);
-var
-  Attribute, BaseAttribute: TLdapAttribute;
-  i: Integer;
 begin
-  // Create missing attribute list
-  if not Assigned(fModifiedAttributes) then
-    fModifiedAttributes := TLdapAttributeList.Create;
-
-  // Get Attribute from name
-  Attribute := fModifiedAttributes.Find(Name);
-  // If Attribute is missing, copy from base Attribute value
-  if not Assigned(Attribute) then
-  begin
-    Attribute := fModifiedAttributes.Add(Name);
-    BaseAttribute := fAttributes.Find(Name);
-    if Assigned(BaseAttribute) then
-      for i := 0 to BaseAttribute.Count - 1 do
-        Attribute.Add(BaseAttribute.GetReadable(i));
+  case Option of
+    aoReplaceValue: fEditSession.SetValue(Name, Value);
+    else
+      fEditSession.AddValue(Name, Value);
   end;
-
-  Attribute.Add(Value, Option);
 end;
 
 procedure TProperty.Restore(Name: RawUtf8);
 begin
-  if Assigned(fModifiedAttributes) then
-    fModifiedAttributes.Delete(Name);
-end;
-
-procedure TProperty.SearchObject(Attributes: TRawUtf8DynArray);
-var
-  Obj: TLdapResult;
-  Attribute: TLdapAttribute;
-  i: Integer;
-begin
-  if not Assigned(Attributes) or (Length(Attributes) = 0) then
-    Exit;
-  Obj := LdapClient.SearchObject(distinguishedName, '', Attributes);
-
-  for Attribute in Obj.Attributes.Items do
-  begin
-    if not Assigned(Attribute) then
-      continue;
-    fAttributes.Add(Attribute.AttributeName, Attribute.GetReadable(), aoReplaceValue);
-    for i := 1 to Attribute.Count - 1 do
-      fAttributes.Add(Attribute.AttributeName, Attribute.GetReadable(i));
-  end;
-end;
-
-procedure TProperty.UpdateMemberOf(MemberOfList: TRawUtf8DynArray;
-  AddModify: Boolean);
-const
-  MODIFY_VALUE: Array[Boolean] of String = (
-    'delete',
-    'add'
-  );
-var
-  MemberOf: RawUtf8;
-  MemberObject: PDocVariantData;
-begin
-  for MemberOf in MemberOfList do
-  begin
-    if MemberOf = '' then
-      continue;
-    // Update member
-    if not fTempModify.Exists(MemberOf) or not fTempModify.O[MemberOf]^.Exists('member') then
-    begin
-      fTempModify.O_[MemberOf]^.O_['member']^.A_[MODIFY_VALUE[AddModify]]^.AddItem(distinguishedName);
-      continue;
-    end;
-    MemberObject := fTempModify.O[MemberOf]^.O['member'];
-    // Error: Should exists
-    if not Assigned(MemberObject) then
-      Exit;
-    // Already Exists
-    if MemberObject^.Exists(MODIFY_VALUE[AddModify]) then
-      continue;
-    // Cancel previous modification
-    if MemberObject^.Exists(MODIFY_VALUE[not AddModify]) then
-      fTempModify.O_[MemberOf]^.Delete('member');
-  end;
+  fEditSession.Restore(Name);
 end;
 
 function TProperty.GetSiteFromServerReference: RawUtf8;
@@ -683,252 +575,76 @@ begin
     result := LdapClient.SearchObject(Manager, '', 'name').GetReadable();
 end;
 
-function TProperty.ApplyAttributeDifference: Boolean;
-var
-  i: Integer;
-begin
-  result := not Assigned(fModifiedAttributes);
-  if result then
-    Exit;
-
-  result := True;
-  for i := 0 to fModifiedAttributes.Count - 1 do
-  begin
-    if fModifiedAttributes.Items[i].AttributeName = '' then
-      continue;
-    result := result and ApplyAttributeDifference(fModifiedAttributes.Items[i].AttributeName);
-    if not result and (LdapClient.ResultString <> '') then
-      break;
-  end;
-  FreeAndNil(fModifiedAttributes);
-end;
-
-function TProperty.ApplyAttributeDifference(AttributeName: RawUtf8): Boolean;
-var
-  ModifiedAttribute, Attribute: TLdapAttribute;
-  ToAdd, ToDelete: TRawUtf8DynArray;
-  i, idx: Integer;
-  Value: RawByteString;
-begin
-  result := False;
-  if AttributeName = '' then
-    Exit;
-  ModifiedAttribute := fModifiedAttributes.Find(AttributeName);
-  Attribute := fAttributes.Find(AttributeName);
-
-  // No value, should not happen
-  if not Assigned(Attribute) and (not Assigned(ModifiedAttribute) or (ModifiedAttribute.GetReadable() = '')) then
-    Exit;
-
-  result := True;
-
-  // New value, add it
-  if not Assigned(Attribute) and Assigned(ModifiedAttribute) then
-  begin
-    result := LdapClient.Modify(distinguishedName, lmoAdd, ModifiedAttribute);
-    Exit;
-  end;
-
-  // No more value, delete it
-  if Assigned(Attribute) and (not Assigned(ModifiedAttribute) or (ModifiedAttribute.GetReadable() = '')) then
-  begin
-    result := LdapClient.Modify(distinguishedName, lmoDelete, Attribute);
-    Exit;
-  end;
-
-  // Unique value changed, replace it
-  if (Attribute.Count = 1) and (Attribute.Count = ModifiedAttribute.Count) then
-  begin
-    result := LdapClient.Modify(distinguishedName, lmoReplace, ModifiedAttribute);
-    Exit;
-  end;
-
-  // Array updated. List new and old values
-  ToAdd := [];
-  ToDelete := [];
-  for i := 0 to Attribute.Count - 1 do
-  begin
-    Value := Attribute.GetRaw(i);
-    idx := ModifiedAttribute.FindIndex(Value);
-    if idx < 0 then
-      Insert(Value, ToDelete, 0);
-  end;
-  for i := 0 to ModifiedAttribute.Count - 1 do
-  begin
-    Value := ModifiedAttribute.GetRaw(i);
-    idx := Attribute.FindIndex(Value);
-    if idx < 0 then
-      Insert(Value, ToAdd, 0);
-  end;
-
-  // Add new values
-  Attribute := TLdapAttribute.Create(AttributeName, atUndefined);
-  try
-    if Length(ToAdd) > 0 then
-    begin
-      for Value in ToAdd do
-        Attribute.Add(Value);
-      result := LdapClient.Modify(distinguishedName, lmoAdd, Attribute);
-    end;
-  finally
-    FreeAndNil(Attribute);
-  end;
-
-  // Remove old values
-  Attribute := TLdapAttribute.Create(AttributeName, atUndefined);
-  try
-    if Length(ToDelete) > 0 then
-    begin
-      for Value in ToDelete do
-        Attribute.Add(Value);
-      result := LdapClient.Modify(distinguishedName, lmoDelete, Attribute);
-    end;
-  finally
-    FreeAndNil(Attribute);
-  end;
-end;
-
-function TProperty.ApplyTempModification: Boolean;
-var
-  DistinguishedNameArray, AttributeNameArray: TRawUtf8DynArray;
-  ADistinguishedName, AttributeName, Value: RawUtf8;
-
-  function InnerModify(DistinguishedName, AttributeName: RawUtf8; Modifier: TLdapModifyOp): Boolean;
-  var
-    ModifierString: RawUtf8;
-    Attribute: TLdapAttribute;
-    AttributeObject: PDocVariantData;
-  begin
-    result := False;
-    case Modifier of
-      lmoAdd: ModifierString := 'add';
-      lmoDelete: ModifierString := 'delete';
-      lmoReplace: ModifierString := 'replace';
-      else
-        Exit;
-    end;
-
-    AttributeObject := fTempModify.O[DistinguishedName]^.O[AttributeName];
-    if AttributeObject^.Exists(ModifierString) then
-    begin
-      Attribute := TLdapAttribute.Create(AttributeName, atUndefined);
-      try
-        for Value in AttributeObject^.A[ModifierString]^.ToRawUtf8DynArray do
-          Attribute.Add(Value);
-        if Attribute.Count > 0 then
-        begin
-          result := LdapClient.Modify(DistinguishedName, Modifier, Attribute);
-          if not result then
-            Exit;
-        end;
-      finally
-        FreeAndNil(Attribute);
-      end;
-    end;
-  end;
-
-begin
-  result := True;
-  DistinguishedNameArray := fTempModify.GetNames;
-
-  for ADistinguishedName in DistinguishedNameArray do
-  begin
-    AttributeNameArray := fTempModify.O[ADistinguishedName]^.GetNames;
-    for AttributeName in AttributeNameArray do
-    begin
-      InnerModify(ADistinguishedName, AttributeName, lmoAdd);
-      InnerModify(ADistinguishedName, AttributeName, lmoDelete);
-      InnerModify(ADistinguishedName, AttributeName, lmoReplace);
-    end;
-  end;
-  fTempModify.Clear;
-end;
-
 constructor TProperty.Create(ARSAT: TRSAT);
 begin
   fRSAT := ARSAT;
 
-  fTempModify.Init();
+  fEditSession := TLdapEditSession.Create;
 end;
 
 destructor TProperty.Destroy;
 begin
-  FreeAndNil(fAttributes);
-  FreeAndNil(fModifiedAttributes);
+  FreeAndNil(fEditSession);
 
   inherited Destroy;
 end;
 
 function TProperty.IsModified: Boolean;
-var
-  Attribute: TLdapAttribute;
 begin
-  result := (fTempModify.Count > 0);
-  if result then
-    Exit;
-  if not Assigned(fModifiedAttributes) then
-    Exit;
-  for Attribute in fModifiedAttributes.Items do
-  begin
-    if not Assigned(Attribute) then
-      continue;
-    result := IsModified(Attribute.AttributeName);
-    if result then
-      Exit;
-  end;
+  result := fEditSession.IsModified;
 end;
 
 function TProperty.IsModified(AttributeName: RawUtf8): Boolean;
-var
-  ModifiedAttribute, BaseAttribute: TLdapAttribute;
-  i: Integer;
 begin
-  result := False;
-  ModifiedAttribute := fModifiedAttributes.Find(AttributeName);
-  if not Assigned(ModifiedAttribute) then
-    Exit;
-
-  result := True;
-  BaseAttribute := fAttributes.Find(AttributeName);
-  if not Assigned(BaseAttribute) or (BaseAttribute.Count <> ModifiedAttribute.Count) then
-    Exit;
-  for i := 0 to BaseAttribute.Count - 1 do
-    if BaseAttribute.GetReadable(i) <> ModifiedAttribute.GetReadable(i) then
-      Exit;
-  result := False;
+  result := fEditSession.IsModified(AttributeName);
 end;
 
 function TProperty.ApplyModification: Boolean;
 var
+  i, j: Integer;
+  Changes: TLdapChangeDynArray;
+  Modifications: TAsnObjects;
   LdapObject: TLdapResult;
 begin
-  result := ApplyAttributeDifference and ApplyTempModification;
+  Changes := fEditSession.BuildChangeSet;
+
+  Modifications := [];
+  for i := 0 to High(Changes) do
+  begin
+    for j := 0 to High(Changes[i].Values) do
+      Insert(Modifier(Changes[i].Operation, Changes[i].AttributeName, Changes[i].Values[j]), Modifications, Length(Modifications));
+    if not LdapClient.Modify(Changes[i].DN, Modifications) then
+      raise Exception.Create('Fail to modify');
+  end;
 
   LdapObject := LdapClient.SearchObject(distinguishedName, '', ['*']);
-  if Assigned(LdapObject) then
-    Attributes := LdapObject.Attributes;
+  if not Assigned(LdapObject) then
+    Exit;
+
+  FreeAndNil(fEditSession);
+  fEditSession := TLdapEditSession.Create;
+  fEditSession.Load(LdapObject.ObjectName, LdapObject.Attributes);
 end;
 
 function TProperty.GetAllReadable(Name: RawUtf8): TRawUtf8DynArray;
-var
-  Attribute: TLdapAttribute;
 begin
-  result := nil;
-  Attribute := fModifiedAttributes.Find(Name);
-  if Assigned(Attribute) then
-    result := Attribute.GetAllReadable
-  else
-    result := fAttributes.Find(Name).GetAllReadable;
+  result := fEditSession.GetAllReadable(Name);
 end;
 
 procedure TProperty.AddMemberOf(MemberOfList: TRawUtf8DynArray);
+var
+  i: Integer;
 begin
-  UpdateMemberOf(MemberOfList, True);
+  for i := 0 to High(MemberOfList) do
+    fEditSession.SetValueState(MemberOfList[i], 'member', distinguishedName, lpPresent);
 end;
 
 procedure TProperty.DeleteMemberOf(MemberOfList: TRawUtf8DynArray);
+var
+  i: Integer;
 begin
-  UpdateMemberOf(MemberOfList, False);
+  for i := 0 to High(MemberOfList) do
+    fEditSession.SetValueState(MemberOfList[i], 'member', distinguishedName, lpAbsent);
 end;
 
 procedure TProperty.Subnets(Data: PDocVariantData);
@@ -1114,8 +830,7 @@ end;
 function TProperty.NTAuthCertificates: TRawByteStringDynArray;
 var
   Attribute: TLdapAttribute;
-  i, j: Integer;
-  TempArr: TRawByteStringDynArray;
+  i: Integer;
   Bak: TNotifyEvent;
 begin
   result := nil;
@@ -1129,71 +844,20 @@ begin
     RSAT.LdapClient.OnError := Bak;
   end;
 
-  SetLength(result, Attribute.Count);
-  for i := 0 to Pred(Attribute.Count) do
-    result[i] := Attribute.GetRaw(i);
-  TempArr := GetTempModify(NTAuthCertificatesDN, 'cACertificate', lmoDelete);
-  for i := 0 to High(TempArr) do
-  begin
-    for j := High(result) downto 0 do
-    begin
-      if result[j] = TempArr[i] then
-        Delete(result, j, 1);
-    end;
-  end;
-  TempArr := GetTempModify(NTAuthCertificatesDN, 'cACertificate', lmoAdd);
-  for i := 0 to High(TempArr) do
-    Insert(TempArr[i], result, Length(result));
+  for i := 0 to Attribute.Count - 1 do
+    fEditSession.LoadValueState(NTAuthCertificatesDN, 'cACertificate', Attribute.GetRaw(i), lpPresent);
+
+  result := fEditSession.GetValuesState(NTAuthCertificatesDN, 'cACertificate', lsWorking);
 end;
 
 procedure TProperty.AddNTAuthCertificate(Cert: RawByteString);
 begin
-  UpdateTempModify(NTAuthCertificatesDN, 'cACertificate', Cert, lmoAdd);
+  fEditSession.SetValueState(NTAuthCertificatesDN, 'cACertificate', Cert, lpPresent);
 end;
 
 procedure TProperty.DelNTAuthCertificate(Cert: RawByteString);
 begin
-  UpdateTempModify(NTAuthCertificatesDN, 'cACertificate', Cert, lmoDelete);
-end;
-
-procedure TProperty.UpdateTempModify(DN, AttributeName: RawUtf8;
-  AttributeValue: RawByteString; ModifyOption: TLdapModifyOp);
-const
-  MODIFY_VALUE: Array[TLdapModifyOp] of RawUtf8 = ('add', 'delete', 'replace');
-var
-  Attribute: PDocVariantData;
-begin
-  if ModifyOption = lmoReplace then
-    Exit;
-
-  Attribute := fTempModify.O_[DN]^.O_[AttributeName];
-  if not Assigned(Attribute) then
-    Exit;
-
-  case ModifyOption of
-    lmoAdd:
-    begin
-      if Attribute^.Exists(MODIFY_VALUE[lmoDelete]) and (Attribute^.A_[MODIFY_VALUE[lmoDelete]]^.DeleteByValue(AttributeValue) > 0) then
-        Exit;
-    end;
-    lmoDelete:
-    begin
-      if Attribute^.Exists(MODIFY_VALUE[lmoAdd]) and (Attribute^.A_[MODIFY_VALUE[lmoAdd]]^.DeleteByValue(AttributeValue) > 0) then
-        Exit;
-    end;
-  end;
-  if not Attribute^.A_[MODIFY_VALUE[ModifyOption]]^.ToRawUtf8DynArray.Contains(AttributeValue) then
-    Attribute^.A_[MODIFY_VALUE[ModifyOption]]^.AddItem(AttributeValue);
-end;
-
-function TProperty.GetTempModify(DN, AttributeName: RawUtf8;
-  ModifyOption: TLdapModifyOp): TRawByteStringDynArray;
-const
-  MODIFY_VALUE: Array[TLdapModifyOp] of RawUtf8 = ('add', 'delete', 'replace');
-begin
-  result := nil;
-  if fTempModify.Exists(DN) and fTempModify.O[DN]^.Exists(AttributeName) and fTempModify.O[DN]^.O[AttributeName]^.Exists(MODIFY_VALUE[ModifyOption]) then
-    result := TRawByteStringDynArray(fTempModify.O[DN]^.O[AttributeName]^.A[MODIFY_VALUE[ModifyOption]]^.ToRawUtf8DynArray);
+  fEditSession.SetValueState(NTAuthCertificatesDN, 'cACertificate', Cert, lpAbsent);
 end;
 
 procedure TProperty.UserAccountControlExclude(

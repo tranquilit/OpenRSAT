@@ -173,14 +173,14 @@ begin
   fProperty := Props;
 
   IsUpdating := True;
-  Memo_Street.Text := Props.Attributes.GetByName('streetAddress');
-  Edit_PostOfficeBox.Text := Props.Attributes.GetByName('postOfficeBox');
-  Edit_City.Text := Props.Attributes.GetByName('l');
-  Edit_State.Text := Props.Attributes.GetByName('st');
-  Edit_PostalCode.Text := Props.Attributes.GetByName('postalCode');
+  Memo_Street.Text := Props.EditSession.GetReadable('streetAddress');
+  Edit_PostOfficeBox.Text := Props.EditSession.GetReadable('postOfficeBox');
+  Edit_City.Text := Props.EditSession.GetReadable('l');
+  Edit_State.Text := Props.EditSession.GetReadable('st');
+  Edit_PostalCode.Text := Props.EditSession.GetReadable('postalCode');
 
   try
-    ComboBox_CountryCode.ItemIndex := ComboBox_CountryCode.Items.IndexOf(Props.Attributes.GetByName('co'));
+    ComboBox_CountryCode.ItemIndex := ComboBox_CountryCode.Items.IndexOf(Props.EditSession.GetReadable('co'));
   finally
     IsUpdating := False;
   end;

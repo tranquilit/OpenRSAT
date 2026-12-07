@@ -352,7 +352,7 @@ var
   MsdsSupportedEncryptionTypes: TMsdsSupportedEncryptionTypes;
   pwdLastSet: TLdapAttribute;
 begin
-  pwdLastSet := fProperty.Get('pwdLastSet');
+  pwdLastSet := fProperty.EditSession.Get('pwdLastSet');
   CheckBox_MustChange.CheckedNoChange := Assigned(pwdLastSet) and ((pwdLastSet.GetReadable() = '') or (pwdLastSet.GetReadable() = '0'));
 
   // https://ldapwiki.com/wiki/Wiki.jsp?page=User-Account-Control%20Attribute

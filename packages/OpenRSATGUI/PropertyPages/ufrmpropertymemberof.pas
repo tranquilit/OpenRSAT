@@ -122,10 +122,10 @@ function TPropertyMemberOf.GetMemberOf(Props: TProperty): TRawUtf8DynArray;
 begin
   result := nil;
 
-  if not Assigned(Props) or not Assigned(Props.Attributes) then
+  if not Assigned(Props) or not Assigned(Props.EditSession) then
     Exit;
 
-  result := Props.Attributes.Find('memberOf').GetAllReadable;
+  result := Props.EditSession.GetValuesStateBackward('member', Props.distinguishedName);
 end;
 
 procedure TPropertyMemberOf.GetMemberOfInfo(MemberOf: RawUtf8; out
@@ -156,10 +156,10 @@ begin
   result := '';
 
   // Fast exit
-  if not Assigned(Props) or not Assigned(Props.Attributes) or not Assigned(Props.LdapClient) or not Props.LdapClient.Connected then
+  if not Assigned(Props) or not Assigned(Props.EditSession) or not Assigned(Props.LdapClient) or not Props.LdapClient.Connected then
     Exit;
 
-  PrimaryGroupID := Utf8ToInteger(Props.Attributes.GetByName('primaryGroupID'), -1);
+  PrimaryGroupID := Utf8ToInteger(Props.EditSession.GetReadable('primaryGroupID'), -1);
 
   // Fast exit
   if (primaryGroupID = -1) then
