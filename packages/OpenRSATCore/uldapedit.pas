@@ -99,7 +99,9 @@ type
     constructor Create;
     destructor Destroy; override;
 
-    procedure Load(const DN: RawUtf8; Attributes: TLdapAttributeList);
+    procedure Load(const DN: RawUtf8; Attributes: TLdapAttributeList); overload;
+    procedure Load(const Attributes: TLdapAttributeList;
+      PreserveLocalChanges: Boolean); overload;
 
     function GetRaw(const Name: RawUtf8; Index: Integer = 0): RawByteString;
     function GetReadable(const Name: RawUtf8; index: Integer = 0): RawUtf8;
@@ -281,7 +283,7 @@ begin
       value := WorkingAttr.GetRaw(j);
 
       if Assigned(initialAttr) then
-        if WorkingAttr.FindIndex(value) >= 0 then
+        if initialAttr.FindIndex(value) >= 0 then
           continue;
       CheckAttributeComplete(WorkingAttr.AttributeName);
       AppendChange(Changes, fDN, WorkingAttr.AttributeName, lmoAdd, value);
@@ -387,27 +389,52 @@ end;
 
 procedure TLdapEditSession.Load(const DN: RawUtf8;
   Attributes: TLdapAttributeList);
+begin
+  if Assigned(fInitial) or Assigned(fWorking) then
+    raise Exception.Create('Already loaded');
+  fDN := DN;
+  fInitial := TLdapAttributeList(Attributes.Clone);
+  fWorking := TLdapAttributeList(Attributes.Clone);
+
+  if (DN <> fDN) then
+    raise Exception.Create('Invalid DN');
+end;
+
+procedure TLdapEditSession.Load(const Attributes: TLdapAttributeList;
+  PreserveLocalChanges: Boolean);
 var
   i: Integer;
   Attr: TLdapAttribute;
-begin
-  if not Assigned(fInitial) and not Assigned(fWorking) then
+  AttributeName: RawUtf8;
+
+  procedure LoadAttr(const AttrList: TLdapAttributeList; const AttributeName: RawUtf8; const NewAttr: TLdapAttribute);
+  var
+    Attr: TLdapAttribute;
   begin
-    fDN := DN;
-    fInitial := TLdapAttributeList(Attributes.Clone);
-    fWorking := TLdapAttributeList(Attributes.Clone);
-    Exit;
+    Attr := AttrList.Find(AttributeName);
+    if not Assigned(Attr) then
+      Attr := AttrList.Add(AttributeName)
+    else
+      Attr.Clear;
+    Attr.AddFrom(NewAttr);
   end;
-  if (DN <> fDN) then
-    raise Exception.Create('Invalid DN');
+
+begin
+  if not Assigned(fInitial) or not Assigned(fWorking) then
+    raise Exception.Create('Missing initial loading');
 
   for i := 0 to Attributes.Count - 1 do
   begin
-    Attr := fInitial.Find(Attributes.Items[i].AttributeName);
-    if not Assigned(Attr) then
-      Attr := fInitial.Add(Attributes.Items[i].AttributeName);
-    Attr.Clear;
-    Attr.AddFrom(Attributes.Items[i]);
+    AttributeName := Attributes.Items[i].AttributeName;
+    if not IsModified(AttributeName) or not PreserveLocalChanges then
+    begin
+      LoadAttr(fInitial, AttributeName, Attributes.Items[i]);
+      LoadAttr(fWorking, AttributeName, Attributes.Items[i]);
+      Continue;
+    end;
+
+    if fInitial.Find(AttributeName).Compare(Attributes.Items[i]) <> 0 then
+      raise Exception.Create(FormatUtf8('LDAP concurrent change for attribute with local changes: %', [AttributeName]));
   end;
 end;
 

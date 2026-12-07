@@ -319,6 +319,7 @@ uses
   ursatldapclient,
   ursatldapclientui,
   uconfig,
+  uldapedit,
   ucommonui,
   udns;
 
@@ -738,6 +739,7 @@ end;
 procedure TVisProperties.OnSearchEventFillAttributes(Sender: TObject);
 var
   Ldap: TRsatLdapClient;
+  GroupDN: RawUtf8;
 begin
   Ldap := (Sender as TRsatLdapClient);
 
@@ -745,6 +747,8 @@ begin
   if Ldap.SearchResult.Count > 0 then
   begin
     fProperty.EditSession.Load(LdapClient.SearchResult.Items[0].ObjectName, LdapClient.SearchResult.Items[0].Attributes);
+    for GroupDN in fProperty.EditSession.GetAllReadable('memberOf') do
+      fProperty.EditSession.LoadValueState(GroupDN, 'member', distinguishedName, lpPresent);
   end;
 end;
 

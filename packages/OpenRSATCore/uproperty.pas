@@ -412,7 +412,8 @@ begin
   if not Assigned(Obj) then
     Exit;
 
-  fEditSession.Load(distinguishedName, Obj.Attributes);
+  result := True;
+  fEditSession.Load(Obj.Attributes, True);
 end;
 
 procedure TProperty.Add(Name: RawUtf8; Value: RawUtf8; Option: TLdapAddOption);
@@ -603,18 +604,21 @@ function TProperty.ApplyModification: Boolean;
 var
   i, j: Integer;
   Changes: TLdapChangeDynArray;
-  Modifications: TAsnObjects;
   LdapObject: TLdapResult;
 begin
   Changes := fEditSession.BuildChangeSet;
 
-  Modifications := [];
   for i := 0 to High(Changes) do
   begin
+    if not Assigned(Changes[i].Values) and (Changes[i].Operation = lmoDelete) then
+    begin
+      if not LdapClient.Modify(Changes[i].DN, lmoDelete, Changes[i].AttributeName, '') then
+        raise Exception.Create('Fail to modify');
+      Continue;
+    end;
     for j := 0 to High(Changes[i].Values) do
-      Insert(Modifier(Changes[i].Operation, Changes[i].AttributeName, Changes[i].Values[j]), Modifications, Length(Modifications));
-    if not LdapClient.Modify(Changes[i].DN, Modifications) then
-      raise Exception.Create('Fail to modify');
+      if not LdapClient.Modify(Changes[i].DN, Changes[i].Operation, Changes[i].AttributeName, Changes[i].Values[j]) then
+        raise Exception.Create('Fail to modify');
   end;
 
   LdapObject := LdapClient.SearchObject(distinguishedName, '', ['*']);
