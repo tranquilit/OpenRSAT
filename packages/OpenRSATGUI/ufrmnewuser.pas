@@ -152,6 +152,10 @@ begin
         'codePage',
         'countryCode',
         'logonHours',
+        'userWorkstations',
+        'scriptPath',
+        'homeDrive',
+        'manager',
         'accountExpires',
         'userAccountControl']);
     end;
@@ -176,11 +180,9 @@ begin
         begin
           if MemberOf = '' then
             Continue;
+          // The user exists at this point: report the failure and keep going.
           if not Ldap.Modify(MemberOf, lmoAdd, 'member', DN) then
-          begin
-            ShowLdapModifyError(Ldap);
-            Exit;
-          end;
+            MessageDlg(rsLdapError, FormatUtf8(rsCopyUserAddGroupFailed, [MemberOf, GetLdapErrorCustomMessage(Ldap)]), mtError, [mbOK], 0);
         end;
       end;
     end;
@@ -252,14 +254,19 @@ begin
   if not Assigned(Obj) then
     Exit;
 
+  (Owner as TVisNewObject).Caption := rsCopyObjectUser;
+  FreeAndNil(BaseObj);
   BaseObj := TLdapAttributeList(Obj.Attributes.Clone);
   UserPrincipalName := Obj.Find('userPrincipalName').GetReadable();
   UAC := UserAccountControlsFromText(Obj.Find('userAccountControl').GetReadable());
   PwdLastSet := Obj.Find('pwdLastSet').GetReadable();
 
   Idx := Pos('@', UserPrincipalName);
-  suffix := String(UserPrincipalName).Substring(Idx - 1);
-  ComboBox1.Caption := suffix;
+  if Idx > 0 then
+  begin
+    suffix := String(UserPrincipalName).Substring(Idx - 1);
+    ComboBox1.Caption := suffix;
+  end;
   CheckBox_AccountDisabled.Checked := (uacAccountDisable in UAC);
   CheckBox_CannotChangePassword.Checked := (uacPasswordCannotChange in UAC);
   CheckBox_MustChangePassword.Checked := PwdLastSet = '0';

@@ -519,10 +519,14 @@ begin
     fLog.Add.Log(sllTrace, '% - Execute', [Action_Copy.Name]);
 
   User := GetFocusedObject();
+  if User = '' then
+    Exit;
 
   UserRes := LdapClient.SearchObject(User, '', ['objectClass']);
+  if not Assigned(UserRes) then
+    Exit;
   Attr := UserRes.Find('objectClass');
-  if not (Attr.GetReadable(Attr.Count - 1) = 'user') then
+  if not Assigned(Attr) or (Attr.GetReadable(Attr.Count - 1) <> 'user') then
     Exit;
   Vis := TVisNewObject.Create(Self, vnotUser, GetParentDN(User), LdapClient.DefaultDN, LdapClient);
   try
@@ -633,7 +637,8 @@ end;
 
 procedure TFrmModuleADUC.Action_CopyUpdate(Sender: TObject);
 begin
-
+  Action_Copy.Enabled := Assigned(LdapClient) and LdapClient.Connected and
+    Assigned(GridADUC.FocusedRow) and (GetFocusedObjectClass = 'user');
 end;
 
 procedure TFrmModuleADUC.Action_CreateKeyTabUpdate(Sender: TObject);
