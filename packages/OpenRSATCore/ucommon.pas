@@ -160,7 +160,7 @@ resourcestring
   rsNewObjectSubnet = 'New object - Subnet';
   rsNewObjectUser = 'New object - User';
   rsCopyObjectUser = 'Copy object - User';
-  rsCopyUserAddGroupFailed = 'Could not add the new user to the group "%":'#13#10'%';
+  rsCopyUserAddGroupFailed = 'Could not add the new user to the group "%": %';
   rsNewObjectPrinter = 'New object - Printer';
   rsNewObjectServer = 'New object - Server';
   rsNewObjectSiteLink = 'New Object - Site Link';
