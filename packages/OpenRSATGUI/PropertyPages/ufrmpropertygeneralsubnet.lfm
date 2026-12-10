@@ -94,10 +94,10 @@ object FrmPropertyGeneralSubnet: TFrmPropertyGeneralSubnet
       Width = 63
       BorderSpacing.Left = 8
       Caption = 'Description:'
-      Constraints.MaxWidth = 150
     end
     object Edit_Description: TEdit
       AnchorSideLeft.Side = asrBottom
+      AnchorSideLeft.Control = Label_Description
       AnchorSideTop.Control = Panel_Content
       AnchorSideRight.Control = Panel_Content
       AnchorSideRight.Side = asrBottom
@@ -105,11 +105,10 @@ object FrmPropertyGeneralSubnet: TFrmPropertyGeneralSubnet
       Height = 23
       Top = 8
       Width = 300
-      Anchors = [akTop, akRight]
-      BorderSpacing.Left = 16
+      Anchors = [akTop, akLeft, akRight]
+      BorderSpacing.Left = 8
       BorderSpacing.Top = 8
       BorderSpacing.Right = 8
-      Constraints.MaxWidth = 300
       MaxLength = 1024
       TabOrder = 0
       OnChange = Edit_DescriptionChange
@@ -118,7 +117,6 @@ object FrmPropertyGeneralSubnet: TFrmPropertyGeneralSubnet
       AnchorSideLeft.Control = Panel_Content
       AnchorSideTop.Control = ComboBox_Site
       AnchorSideTop.Side = asrCenter
-      AnchorSideRight.Side = asrBottom
       Left = 8
       Height = 15
       Top = 43
@@ -127,9 +125,10 @@ object FrmPropertyGeneralSubnet: TFrmPropertyGeneralSubnet
       BorderSpacing.Top = 8
       BorderSpacing.Right = 8
       Caption = 'Site:'
-      Constraints.MaxWidth = 150
     end
     object ComboBox_Site: TComboBox
+      AnchorSideLeft.Control = Label_Site
+      AnchorSideLeft.Side = asrBottom
       AnchorSideTop.Control = Edit_Description
       AnchorSideTop.Side = asrBottom
       AnchorSideRight.Control = Panel_Content
@@ -138,10 +137,9 @@ object FrmPropertyGeneralSubnet: TFrmPropertyGeneralSubnet
       Height = 23
       Top = 39
       Width = 300
-      Anchors = [akTop, akRight]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Left = 8
       BorderSpacing.Around = 8
-      Constraints.MaxWidth = 300
       ItemHeight = 15
       ReadOnly = True
       Style = csDropDownList
@@ -158,9 +156,10 @@ object FrmPropertyGeneralSubnet: TFrmPropertyGeneralSubnet
       Width = 29
       BorderSpacing.Around = 8
       Caption = 'Prefix'
-      Constraints.MaxWidth = 150
     end
     object Edit_Prefix: TEdit
+      AnchorSideLeft.Control = Label_Prefix
+      AnchorSideLeft.Side = asrBottom
       AnchorSideTop.Control = ComboBox_Site
       AnchorSideTop.Side = asrBottom
       AnchorSideRight.Control = Panel_Content
@@ -169,10 +168,9 @@ object FrmPropertyGeneralSubnet: TFrmPropertyGeneralSubnet
       Height = 23
       Top = 70
       Width = 300
-      Anchors = [akTop, akRight]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Left = 8
       BorderSpacing.Around = 8
-      Constraints.MaxWidth = 300
       ReadOnly = True
       TabOrder = 2
     end

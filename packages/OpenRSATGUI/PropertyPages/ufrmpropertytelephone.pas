@@ -63,6 +63,7 @@ type
 
 implementation
 uses
+  ucommonui,
   mormot.core.variants,
   mormot.net.ldap,
   ucommon,
@@ -162,6 +163,9 @@ end;
 constructor TFrmPropertyTelephone.Create(TheOwner: TComponent);
 begin
   inherited Create(TheOwner);
+
+  AlignLabelWidths([Label_HomePhone, Label_Pager, Label_Mobile,
+    Label_FacsimileTelephoneNumber, Label_IpPhone]);
 
   fLog := TOpenRSATLog;
   if Assigned(fLog) then

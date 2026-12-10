@@ -94,10 +94,10 @@ object FrmPropertyGeneralVolume: TFrmPropertyGeneralVolume
       Width = 63
       BorderSpacing.Left = 8
       Caption = 'Description:'
-      Constraints.MaxWidth = 100
     end
     object Edit_Description: TEdit
       AnchorSideLeft.Side = asrBottom
+      AnchorSideLeft.Control = Label_Description
       AnchorSideTop.Control = Panel_Content
       AnchorSideRight.Control = Panel_Content
       AnchorSideRight.Side = asrBottom
@@ -105,11 +105,10 @@ object FrmPropertyGeneralVolume: TFrmPropertyGeneralVolume
       Height = 23
       Top = 8
       Width = 300
-      Anchors = [akTop, akRight]
-      BorderSpacing.Left = 16
+      Anchors = [akTop, akLeft, akRight]
+      BorderSpacing.Left = 8
       BorderSpacing.Top = 8
       BorderSpacing.Right = 8
-      Constraints.MaxWidth = 300
       MaxLength = 1024
       TabOrder = 0
       OnChange = Edit_DescriptionChange

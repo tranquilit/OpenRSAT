@@ -148,7 +148,8 @@ jobs:
       - name: Create OpenRSAT.app folder
         if:  matrix.target.os == 'macos-latest'
         run: |
-          mkdir -p OpenRSAT.app/Contents/MacOS
+          mkdir -p OpenRSAT.app/Contents/MacOS OpenRSAT.app/Contents/Resources/locale
+          cp languages/OpenRSAT.*.po OpenRSAT.app/Contents/Resources/locale/
           echo """
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

@@ -52,7 +52,7 @@ echo "Copy OpenRSAT.desktop file"
 cp ./OpenRSAT.desktop ~/rpmbuild/SOURCES/OpenRSAT.desktop
 
 echo "Copy locale files."
-for l in en fr pl el
+for l in en fr pl el de
 do
   [ -f "../../../languages/OpenRSAT.$l.po" ] || (echo "../../../languages/OpenRSAT.$l.po does not exists." && exit)
   cp ../../../languages/OpenRSAT.$l.po ~/rpmbuild/SOURCES/OpenRSAT.$l.po

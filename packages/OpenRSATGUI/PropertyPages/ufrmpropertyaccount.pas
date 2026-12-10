@@ -55,7 +55,9 @@ type
     Panel1: TPanel;
     Panel_LogonTime: TPanel;
     Panel_LogonName: TPanel;
+    Panel_LogonNameFields: TPanel;
     Panel_SAMAccountName: TPanel;
+    Panel_SAMAccountNameFields: TPanel;
     RadioButton_EndOf: TRadioButton;
     RadioButton_Never: TRadioButton;
     ScrollBox_Options: TScrollBox;

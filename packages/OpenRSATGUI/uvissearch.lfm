@@ -368,11 +368,13 @@ object VisSearch: TVisSearch
           Width = 150
           BorderSpacing.Around = 8
           Caption = 'Search Scope'
-          Constraints.MinWidth = 150
         end
         object ComboBox_SearchScope: TComboBox
+          Anchors = [akTop, akLeft, akRight]
           AnchorSideLeft.Control = Label_SearchScope
           AnchorSideLeft.Side = asrBottom
+          AnchorSideRight.Control = TabSheet_Options
+          AnchorSideRight.Side = asrBottom
           AnchorSideTop.Control = TabSheet_Options
           Left = 166
           Height = 23
@@ -394,7 +396,6 @@ object VisSearch: TVisSearch
           Width = 150
           BorderSpacing.Around = 8
           Caption = 'Page size'
-          Constraints.MinWidth = 150
         end
         object Edit_PageSize: TEdit
           AnchorSideLeft.Control = Label_PageSize
@@ -419,7 +420,6 @@ object VisSearch: TVisSearch
           Width = 150
           BorderSpacing.Around = 8
           Caption = 'Page count'
-          Constraints.MinWidth = 150
         end
         object Edit_PageCount: TEdit
           AnchorSideLeft.Control = Label_PageCount

@@ -105,34 +105,33 @@ object FrmNewSiteLinkBridge: TFrmNewSiteLinkBridge
       WordWrap = True
     end
     object Label_Warning: TLabel
+      Alignment = taCenter
       AnchorSideLeft.Control = Panel2
-      AnchorSideLeft.Side = asrCenter
+      AnchorSideRight.Control = Panel2
+      AnchorSideRight.Side = asrBottom
       AnchorSideTop.Control = ListBox_NotInSiteLinkBridge
       AnchorSideTop.Side = asrBottom
-      AnchorSideBottom.Control = Panel2
-      AnchorSideBottom.Side = asrBottom
+      BorderSpacing.Left = 8
+      BorderSpacing.Right = 8
       Left = 15
       Height = 15
       Top = 184
       Width = 275
-      Anchors = [akTop, akLeft, akBottom]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Top = 8
       Caption = 'A site link bridge must contain at least two site links.'
+      WordWrap = True
     end
     object Panel3: TPanel
-      AnchorSideLeft.Control = ListBox_NotInSiteLinkBridge
-      AnchorSideLeft.Side = asrBottom
+      AnchorSideLeft.Control = Panel2
+      AnchorSideLeft.Side = asrCenter
       AnchorSideTop.Control = ListBox_NotInSiteLinkBridge
       AnchorSideTop.Side = asrCenter
-      AnchorSideRight.Control = ListBox_InSiteLinkBridge
       Left = 146
       Height = 54
       Top = 84
       Width = 12
-      Anchors = [akTop, akLeft, akRight]
       AutoSize = True
-      BorderSpacing.Left = 8
-      BorderSpacing.Right = 8
       BevelOuter = bvNone
       ClientHeight = 54
       ClientWidth = 12
@@ -140,13 +139,11 @@ object FrmNewSiteLinkBridge: TFrmNewSiteLinkBridge
       object Button_Add: TButton
         AnchorSideLeft.Control = Panel3
         AnchorSideTop.Control = Panel3
-        AnchorSideRight.Control = Panel3
-        AnchorSideRight.Side = asrBottom
+        AutoSize = True
         Left = 0
         Height = 25
         Top = 0
         Width = 12
-        Anchors = [akTop, akLeft, akRight]
         Caption = 'Add >>'
         Enabled = False
         TabOrder = 0
@@ -156,13 +153,11 @@ object FrmNewSiteLinkBridge: TFrmNewSiteLinkBridge
         AnchorSideLeft.Control = Panel3
         AnchorSideTop.Control = Button_Add
         AnchorSideTop.Side = asrBottom
-        AnchorSideRight.Control = Panel3
-        AnchorSideRight.Side = asrBottom
+        AutoSize = True
         Left = 0
         Height = 25
         Top = 29
         Width = 12
-        Anchors = [akTop, akLeft, akRight]
         BorderSpacing.Top = 4
         Caption = '<< Remove'
         Enabled = False
@@ -171,9 +166,13 @@ object FrmNewSiteLinkBridge: TFrmNewSiteLinkBridge
       end
     end
     object ListBox_NotInSiteLinkBridge: TListBox
+      Anchors = [akTop, akLeft, akRight]
       AnchorSideLeft.Control = Panel2
+      AnchorSideRight.Control = Panel3
+      AnchorSideRight.Side = asrTop
       AnchorSideTop.Control = Label_LeftListBox
       AnchorSideTop.Side = asrBottom
+      BorderSpacing.Right = 8
       Left = 8
       Height = 130
       Top = 46
@@ -185,14 +184,19 @@ object FrmNewSiteLinkBridge: TFrmNewSiteLinkBridge
       OnSelectionChange = ListBox_NotInSiteLinkBridgeSelectionChange
     end
     object ListBox_InSiteLinkBridge: TListBox
-      AnchorSideTop.Control = ListBox_NotInSiteLinkBridge
+      AnchorSideLeft.Control = Panel3
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideTop.Control = Label_RightListBox
       AnchorSideRight.Control = Panel2
       AnchorSideRight.Side = asrBottom
+      AnchorSideTop.Side = asrBottom
+      BorderSpacing.Top = 8
+      BorderSpacing.Left = 8
       Left = 166
       Height = 130
       Top = 46
       Width = 130
-      Anchors = [akTop, akRight]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Right = 8
       ItemHeight = 0
       TabOrder = 2

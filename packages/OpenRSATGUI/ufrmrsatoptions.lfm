@@ -19,7 +19,6 @@ object FrmRSATOption: TFrmRSATOption
     Width = 100
     BorderSpacing.Around = 8
     Caption = 'Theme'
-    Constraints.MinWidth = 100
   end
   object Label2: TLabel
     AnchorSideLeft.Control = Owner
@@ -31,7 +30,6 @@ object FrmRSATOption: TFrmRSATOption
     Width = 100
     BorderSpacing.Around = 8
     Caption = 'Lang'
-    Constraints.MinWidth = 100
   end
   object Label3: TLabel
     AnchorSideLeft.Control = Owner
@@ -43,7 +41,6 @@ object FrmRSATOption: TFrmRSATOption
     Width = 100
     BorderSpacing.Around = 8
     Caption = 'AdvancedView'
-    Constraints.MinWidth = 100
   end
   object ComboBox1: TComboBox
     AnchorSideLeft.Control = Label1
@@ -84,6 +81,7 @@ object FrmRSATOption: TFrmRSATOption
       'fr'
       'el'
       'pl'
+      'de'
     )
     ReadOnly = True
     Style = csDropDownList

@@ -66,9 +66,13 @@ object FrmNewComputer: TFrmNewComputer
     TabOrder = 1
   end
   object Label1: TLabel
+    Anchors = [akTop, akLeft, akRight]
     AnchorSideLeft.Control = Owner
+    AnchorSideRight.Control = Owner
+    AnchorSideRight.Side = asrBottom
     AnchorSideTop.Control = Edit_ComputerName2000
     AnchorSideTop.Side = asrBottom
+    BorderSpacing.Right = 16
     Left = 16
     Height = 15
     Top = 116
@@ -76,6 +80,7 @@ object FrmNewComputer: TFrmNewComputer
     BorderSpacing.Left = 16
     BorderSpacing.Top = 8
     Caption = 'The following user or group can join this computer to a domain.'
+    WordWrap = True
   end
   object Label_UserOrGroup: TLabel
     AnchorSideLeft.Control = Owner

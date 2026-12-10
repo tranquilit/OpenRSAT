@@ -74,7 +74,10 @@ object FrmNewSiteLink: TFrmNewSiteLink
     ClientWidth = 304
     TabOrder = 1
     object Label_LeftList: TLabel
+      Anchors = [akTop, akLeft, akRight]
       AnchorSideLeft.Control = Panel2
+      AnchorSideRight.Control = ListBox_NotInSiteLink
+      AnchorSideRight.Side = asrBottom
       AnchorSideTop.Control = Panel2
       Left = 8
       Height = 15
@@ -83,12 +86,16 @@ object FrmNewSiteLink: TFrmNewSiteLink
       BorderSpacing.Left = 8
       BorderSpacing.Top = 8
       Caption = 'Sites not in this site link:'
+      WordWrap = True
     end
     object ListBox_NotInSiteLink: TListBox
+      Anchors = [akTop, akLeft, akRight]
       AnchorSideLeft.Control = Panel2
+      AnchorSideRight.Control = Panel3
+      AnchorSideRight.Side = asrTop
       AnchorSideTop.Control = Label_LeftList
       AnchorSideTop.Side = asrBottom
-      AnchorSideBottom.Control = Label_Warning
+      BorderSpacing.Right = 8
       Left = 8
       Height = 130
       Top = 31
@@ -113,18 +120,20 @@ object FrmNewSiteLink: TFrmNewSiteLink
       BorderSpacing.Top = 8
       BorderSpacing.Right = 8
       Caption = 'Sites in this site link:'
+      WordWrap = True
     end
     object ListBox_InSiteLink: TListBox
+      AnchorSideLeft.Control = Panel3
+      AnchorSideLeft.Side = asrBottom
       AnchorSideTop.Control = Label_RightList
       AnchorSideTop.Side = asrBottom
       AnchorSideRight.Control = Panel2
       AnchorSideRight.Side = asrBottom
-      AnchorSideBottom.Control = Label_Warning
       Left = 173
       Height = 130
       Top = 31
       Width = 130
-      Anchors = [akTop, akRight]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Left = 8
       BorderSpacing.Top = 8
       BorderSpacing.Right = 8
@@ -134,34 +143,33 @@ object FrmNewSiteLink: TFrmNewSiteLink
       OnSelectionChange = ListBox_InSiteLinkSelectionChange
     end
     object Label_Warning: TLabel
+      Alignment = taCenter
       AnchorSideLeft.Control = Panel2
-      AnchorSideLeft.Side = asrCenter
+      AnchorSideRight.Control = Panel2
+      AnchorSideRight.Side = asrBottom
       AnchorSideTop.Control = ListBox_NotInSiteLink
       AnchorSideTop.Side = asrBottom
-      AnchorSideBottom.Control = Panel2
-      AnchorSideBottom.Side = asrBottom
+      BorderSpacing.Left = 8
+      BorderSpacing.Right = 8
       Left = 94
       Height = 15
       Top = 200
       Width = 216
-      Anchors = [akTop, akLeft, akBottom]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Top = 8
       Caption = 'A site link must contain at least two sites.'
+      WordWrap = True
     end
     object Panel3: TPanel
-      AnchorSideLeft.Control = ListBox_NotInSiteLink
-      AnchorSideLeft.Side = asrBottom
+      AnchorSideLeft.Control = Panel2
+      AnchorSideLeft.Side = asrCenter
       AnchorSideTop.Control = ListBox_NotInSiteLink
       AnchorSideTop.Side = asrCenter
-      AnchorSideRight.Control = ListBox_InSiteLink
       Left = 156
       Height = 54
       Top = 84
       Width = 92
-      Anchors = [akTop, akLeft, akRight]
       AutoSize = True
-      BorderSpacing.Left = 8
-      BorderSpacing.Right = 8
       BevelOuter = bvNone
       ClientHeight = 54
       ClientWidth = 92
@@ -169,13 +177,11 @@ object FrmNewSiteLink: TFrmNewSiteLink
       object Button_Add: TButton
         AnchorSideLeft.Control = Panel3
         AnchorSideTop.Control = Panel3
-        AnchorSideRight.Control = Panel3
-        AnchorSideRight.Side = asrBottom
+        AutoSize = True
         Left = 0
         Height = 25
         Top = 0
         Width = 92
-        Anchors = [akTop, akLeft, akRight]
         Caption = 'Add >>'
         Enabled = False
         TabOrder = 0
@@ -185,13 +191,11 @@ object FrmNewSiteLink: TFrmNewSiteLink
         AnchorSideLeft.Control = Panel3
         AnchorSideTop.Control = Button_Add
         AnchorSideTop.Side = asrBottom
-        AnchorSideRight.Control = Panel3
-        AnchorSideRight.Side = asrBottom
+        AutoSize = True
         Left = 0
         Height = 25
         Top = 29
         Width = 92
-        Anchors = [akTop, akLeft, akRight]
         BorderSpacing.Top = 4
         Caption = '<< Remove'
         Enabled = False

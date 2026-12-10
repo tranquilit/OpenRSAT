@@ -46,6 +46,7 @@ type
     fProperty: TProperty;
 
     procedure ChangeHomeFolderType;
+    procedure HomeFolderCaptionBoundsChanged(Sender: TObject);
   public
     constructor Create(TheOwner: TComponent); override;
     procedure Update(Props: TProperty); override;
@@ -53,6 +54,7 @@ type
 
 implementation
 uses
+  ucommonui,
   ucommon,
   uhelpersui;
 
@@ -144,11 +146,27 @@ constructor TFrmPropertyProfile.Create(TheOwner: TComponent);
 begin
   inherited Create(TheOwner);
 
+  AlignLabelWidths([Label_ProfilePath, Label_ScriptPath]);
+
   fLog := TOpenRSATLog;
   if Assigned(fLog) then
     fLog.Add.Log(sllTrace, 'Create', Self);
 
   Caption := 'Profile';
+
+  RadioButton_HomeDirectory.OnChangeBounds := @HomeFolderCaptionBoundsChanged;
+  RadioButton_ConnectTo.OnChangeBounds := @HomeFolderCaptionBoundsChanged;
+  HomeFolderCaptionBoundsChanged(Self);
+end;
+
+procedure TFrmPropertyProfile.HomeFolderCaptionBoundsChanged(Sender: TObject);
+begin
+  if csDestroying in ComponentState then
+    Exit;
+  if RadioButton_HomeDirectory.BoundsRect.Right >= RadioButton_ConnectTo.BoundsRect.Right then
+    Edit_HomeDirectory.AnchorSide[akLeft].Control := RadioButton_HomeDirectory
+  else
+    Edit_HomeDirectory.AnchorSide[akLeft].Control := RadioButton_ConnectTo;
 end;
 
 procedure TFrmPropertyProfile.Update(Props: TProperty);
