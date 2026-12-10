@@ -147,6 +147,7 @@ begin
 
   Caption := 'Organization';
 
+  AlignLabelWidths([Label_Title, Label_Department, Label_Company]);
   UnifyButtonsWidth([BitBtn_Change, BitBtn_Property, BitBtn_Clear]);
 end;
 

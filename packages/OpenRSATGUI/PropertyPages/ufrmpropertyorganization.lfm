@@ -115,8 +115,6 @@ object FrmPropertyOrganization: TFrmPropertyOrganization
       Width = 100
       BorderSpacing.Around = 8
       Caption = 'Job Title :'
-      Constraints.MaxWidth = 100
-      Constraints.MinWidth = 100
     end
     object Label_Department: TLabel
       AnchorSideLeft.Control = Panel_Organization
@@ -128,8 +126,6 @@ object FrmPropertyOrganization: TFrmPropertyOrganization
       Width = 100
       BorderSpacing.Around = 8
       Caption = 'Departement :'
-      Constraints.MaxWidth = 100
-      Constraints.MinWidth = 100
     end
     object Label_Company: TLabel
       AnchorSideLeft.Control = Panel_Organization
@@ -141,8 +137,6 @@ object FrmPropertyOrganization: TFrmPropertyOrganization
       Width = 100
       BorderSpacing.Around = 8
       Caption = 'Company :'
-      Constraints.MaxWidth = 100
-      Constraints.MinWidth = 100
     end
     object Edit_Title: TEdit
       AnchorSideLeft.Control = Label_Title
