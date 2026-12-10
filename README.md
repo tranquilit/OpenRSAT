@@ -102,7 +102,8 @@ You will find all the steps just here: [build.md](https://github.com/tranquilit/
 
 ## Translations
 
-OpenRSAT is available in English, French, German, Greek, and Polish. The Greek translation was contributed by [@parapente](https://github.com/parapente). To select German, choose `de` in the OpenRSAT language options and restart the console.
+OpenRSAT is built by a French company, so the tool ships with English and French.
+OpenRSAT is available in English, French, German, Greek, and Polish. The Greek translation was contributed by [@parapente](https://github.com/parapente). 
 Don't hesitate to ask for more languages, or to contribute one yourself.
 Translation catalogs are in [`languages/`](languages/) and can be updated with [`update_language.py`](update_language.py).
 For a local macOS build, copy `languages/OpenRSAT.*.po` into `OpenRSAT.app/Contents/Resources/locale/` before launching the app.
