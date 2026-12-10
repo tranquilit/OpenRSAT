@@ -94,8 +94,6 @@ object FrmPropertyGeneralOU: TFrmPropertyGeneralOU
       Width = 63
       BorderSpacing.Left = 8
       Caption = 'Description:'
-      Constraints.MaxWidth = 100
-      WordWrap = True
     end
     object Label_Street: TLabel
       AnchorSideLeft.Control = Panel_Content
@@ -108,7 +106,6 @@ object FrmPropertyGeneralOU: TFrmPropertyGeneralOU
       BorderSpacing.Left = 8
       BorderSpacing.Right = 8
       Caption = 'Street:'
-      Constraints.MaxWidth = 100
     end
     object Label_City: TLabel
       AnchorSideLeft.Control = Panel_Content
@@ -120,7 +117,6 @@ object FrmPropertyGeneralOU: TFrmPropertyGeneralOU
       Width = 24
       BorderSpacing.Left = 8
       Caption = 'City:'
-      Constraints.MaxWidth = 100
     end
     object Label_State: TLabel
       AnchorSideLeft.Control = Panel_Content
@@ -132,7 +128,6 @@ object FrmPropertyGeneralOU: TFrmPropertyGeneralOU
       Width = 80
       BorderSpacing.Left = 8
       Caption = 'State/province:'
-      Constraints.MaxWidth = 100
     end
     object Label_ZIP: TLabel
       AnchorSideLeft.Control = Panel_Content
@@ -144,7 +139,6 @@ object FrmPropertyGeneralOU: TFrmPropertyGeneralOU
       Width = 88
       BorderSpacing.Left = 8
       Caption = 'Zip/Postal Code:'
-      Constraints.MaxWidth = 100
     end
     object Label_Country: TLabel
       AnchorSideLeft.Control = Panel_Content
@@ -156,7 +150,6 @@ object FrmPropertyGeneralOU: TFrmPropertyGeneralOU
       Width = 85
       BorderSpacing.Left = 8
       Caption = 'Country/region:'
-      Constraints.MaxWidth = 100
     end
     object Edit_Description: TEdit
       AnchorSideLeft.Control = Label_Description
@@ -168,10 +161,9 @@ object FrmPropertyGeneralOU: TFrmPropertyGeneralOU
       Height = 23
       Top = 0
       Width = 300
-      Anchors = [akTop, akRight]
-      BorderSpacing.Left = 16
+      Anchors = [akTop, akLeft, akRight]
+      BorderSpacing.Left = 8
       BorderSpacing.Right = 8
-      Constraints.MaxWidth = 300
       MaxLength = 1024
       ParentBidiMode = False
       TabOrder = 0
@@ -179,6 +171,7 @@ object FrmPropertyGeneralOU: TFrmPropertyGeneralOU
     end
     object Memo_Street: TMemo
       AnchorSideLeft.Side = asrBottom
+      AnchorSideLeft.Control = Label_Street
       AnchorSideTop.Control = Edit_Description
       AnchorSideTop.Side = asrBottom
       AnchorSideRight.Control = Panel_Content
@@ -188,11 +181,10 @@ object FrmPropertyGeneralOU: TFrmPropertyGeneralOU
       Hint = 'A street address'
       Top = 31
       Width = 300
-      Anchors = [akTop, akRight]
-      BorderSpacing.Left = 16
+      Anchors = [akTop, akLeft, akRight]
+      BorderSpacing.Left = 8
       BorderSpacing.Top = 8
       BorderSpacing.Right = 8
-      Constraints.MaxWidth = 300
       MaxLength = 1024
       ParentBidiMode = False
       ParentShowHint = False
@@ -203,6 +195,7 @@ object FrmPropertyGeneralOU: TFrmPropertyGeneralOU
     end
     object Edit_L: TEdit
       AnchorSideLeft.Side = asrBottom
+      AnchorSideLeft.Control = Label_City
       AnchorSideTop.Control = Memo_Street
       AnchorSideTop.Side = asrBottom
       AnchorSideRight.Control = Panel_Content
@@ -212,11 +205,10 @@ object FrmPropertyGeneralOU: TFrmPropertyGeneralOU
       Hint = 'Represents the name of a locality, such as a town or city'
       Top = 129
       Width = 300
-      Anchors = [akTop, akRight]
-      BorderSpacing.Left = 16
+      Anchors = [akTop, akLeft, akRight]
+      BorderSpacing.Left = 8
       BorderSpacing.Top = 8
       BorderSpacing.Right = 8
-      Constraints.MaxWidth = 300
       MaxLength = 128
       ParentBidiMode = False
       ParentShowHint = False
@@ -226,6 +218,7 @@ object FrmPropertyGeneralOU: TFrmPropertyGeneralOU
     end
     object Edit_ST: TEdit
       AnchorSideLeft.Side = asrBottom
+      AnchorSideLeft.Control = Label_State
       AnchorSideTop.Control = Label_City
       AnchorSideTop.Side = asrBottom
       AnchorSideRight.Control = Panel_Content
@@ -235,11 +228,10 @@ object FrmPropertyGeneralOU: TFrmPropertyGeneralOU
       Hint = 'The name of a state or province'
       Top = 156
       Width = 300
-      Anchors = [akTop, akRight]
-      BorderSpacing.Left = 16
+      Anchors = [akTop, akLeft, akRight]
+      BorderSpacing.Left = 8
       BorderSpacing.Top = 8
       BorderSpacing.Right = 8
-      Constraints.MaxWidth = 300
       MaxLength = 128
       ParentBidiMode = False
       ParentShowHint = False
@@ -249,6 +241,7 @@ object FrmPropertyGeneralOU: TFrmPropertyGeneralOU
     end
     object Edit_PostalCode: TEdit
       AnchorSideLeft.Side = asrBottom
+      AnchorSideLeft.Control = Label_ZIP
       AnchorSideTop.Control = Edit_ST
       AnchorSideTop.Side = asrBottom
       AnchorSideRight.Control = Panel_Content
@@ -258,11 +251,10 @@ object FrmPropertyGeneralOU: TFrmPropertyGeneralOU
       Hint = 'The postal or zip code for mail delivery'
       Top = 187
       Width = 300
-      Anchors = [akTop, akRight]
-      BorderSpacing.Left = 16
+      Anchors = [akTop, akLeft, akRight]
+      BorderSpacing.Left = 8
       BorderSpacing.Top = 8
       BorderSpacing.Right = 8
-      Constraints.MaxWidth = 300
       MaxLength = 40
       ParentBidiMode = False
       ParentShowHint = False
@@ -272,6 +264,7 @@ object FrmPropertyGeneralOU: TFrmPropertyGeneralOU
     end
     object ComboBox_co: TComboBox
       AnchorSideLeft.Side = asrBottom
+      AnchorSideLeft.Control = Label_Country
       AnchorSideTop.Control = Edit_PostalCode
       AnchorSideTop.Side = asrBottom
       AnchorSideRight.Control = Panel_Content
@@ -281,11 +274,10 @@ object FrmPropertyGeneralOU: TFrmPropertyGeneralOU
       Hint = 'The country/region in which the user is located'
       Top = 218
       Width = 300
-      Anchors = [akTop, akRight]
-      BorderSpacing.Left = 16
+      Anchors = [akTop, akLeft, akRight]
+      BorderSpacing.Left = 8
       BorderSpacing.Top = 8
       BorderSpacing.Right = 8
-      Constraints.MaxWidth = 300
       ItemHeight = 15
       MaxLength = 128
       ParentBidiMode = False

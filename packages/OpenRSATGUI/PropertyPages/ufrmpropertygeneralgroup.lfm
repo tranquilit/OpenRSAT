@@ -88,30 +88,28 @@ object FrmPropertyGeneralGroup: TFrmPropertyGeneralGroup
       AnchorSideLeft.Control = Panel_Top
       AnchorSideTop.Control = Edit_SamaccountName
       AnchorSideTop.Side = asrCenter
-      AnchorSideRight.Control = Edit_SamaccountName
       Left = 0
       Height = 45
       Top = -3
       Width = 98
-      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Right = 8
       Caption = 'Group Name (pre-windows 2000) :'
       Layout = tlCenter
-      WordWrap = True
     end
     object Edit_SamaccountName: TEdit
+      AnchorSideLeft.Control = Label_SamaccountName
+      AnchorSideLeft.Side = asrBottom
       AnchorSideTop.Control = Panel_Top
       AnchorSideRight.Control = Panel_Top
       AnchorSideRight.Side = asrBottom
+      BorderSpacing.Left = 8
       Left = 106
       Height = 23
       Hint = 'The logon name used to support clients and servers running earlier versions of the operating system'#13#10'Such as Windows NT 4.0, Windows 95, Windows 98, and LAN Manager'
       Top = 8
       Width = 280
-      Anchors = [akTop, akRight]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Top = 8
-      Constraints.MaxWidth = 280
-      Constraints.MinWidth = 280
       MaxLength = 20
       ParentShowHint = False
       ShowHint = True
@@ -130,18 +128,19 @@ object FrmPropertyGeneralGroup: TFrmPropertyGeneralGroup
       Layout = tlCenter
     end
     object Edit_Description: TEdit
+      AnchorSideLeft.Control = Label_Description
+      AnchorSideLeft.Side = asrBottom
       AnchorSideTop.Control = Edit_SamaccountName
       AnchorSideTop.Side = asrBottom
       AnchorSideRight.Control = Panel_Top
       AnchorSideRight.Side = asrBottom
+      BorderSpacing.Left = 8
       Left = 106
       Height = 23
       Top = 39
       Width = 280
-      Anchors = [akTop, akRight]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Top = 8
-      Constraints.MaxWidth = 280
-      Constraints.MinWidth = 280
       MaxLength = 1024
       TabOrder = 1
       OnChange = Edit_DescriptionChange
@@ -158,19 +157,20 @@ object FrmPropertyGeneralGroup: TFrmPropertyGeneralGroup
       Layout = tlCenter
     end
     object Edit_Mail: TEdit
+      AnchorSideLeft.Control = Label_Mail
+      AnchorSideLeft.Side = asrBottom
       AnchorSideTop.Control = Edit_Description
       AnchorSideTop.Side = asrBottom
       AnchorSideRight.Control = Panel_Top
       AnchorSideRight.Side = asrBottom
+      BorderSpacing.Left = 8
       Left = 106
       Height = 23
       Hint = 'The group''s E-mail address'
       Top = 70
       Width = 280
-      Anchors = [akTop, akRight]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Top = 8
-      Constraints.MaxWidth = 280
-      Constraints.MinWidth = 280
       MaxLength = 256
       ParentShowHint = False
       ShowHint = True

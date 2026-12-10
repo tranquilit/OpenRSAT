@@ -74,6 +74,7 @@ type
 implementation
 
 uses
+  ucommonui,
   mormot.core.os.security,
   ucommon,
   uhelpersui,
@@ -157,6 +158,9 @@ end;
 constructor TFrmPropertyUnixAttributes.Create(TheOwner: TComponent);
 begin
   inherited Create(TheOwner);
+
+  AlignLabelWidths([Label1, Label_Uid, Label_LoginShell, Label_HomeDirectory,
+    Label_PrimaryGroup, Label_Gid]);
 
   fLog := TOpenRSATLog;
   if Assigned(fLog) then

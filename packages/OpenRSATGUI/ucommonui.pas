@@ -8,6 +8,7 @@ uses
   Classes,
   SysUtils,
   controls,
+  StdCtrls,
   ExtCtrls,
   ActnList,
   Menus,
@@ -19,6 +20,7 @@ procedure SearchInGrid(const Timer: TTimer; const TisGrid: TTisGrid; var SearchW
 procedure TTisGridClearSelection(grid: TTisGrid);
 function TTisGridGetNextUnselected(grid: TTisGrid; Node: PVirtualNode): PVirtualNode;
 procedure UnifyButtonsWidth(Butons: array of TControl; default: Integer = -1);
+procedure AlignLabelWidths(const Labels: array of TLabel);
 
 procedure RegisterNewMenuAction(ObjectClass: RawUtf8; Action: TAction);
 procedure RegisterNewMenuActions(ObjectClass: RawUtf8; Actions: Array of TAction);
@@ -26,6 +28,7 @@ procedure BuildNewMenuItem(var NewMenuItem: TMenuItem; ObjectClass: RawUtf8);
 
 implementation
 uses
+  Graphics, LCLIntf, LCLType, Math,
   mormot.core.variants;
 
 procedure SearchInGrid(const Timer: TTimer;
@@ -102,6 +105,32 @@ begin
     Butons[i].Constraints.MinWidth := BtnWidth;
     Butons[i].Width := BtnWidth;
   end;
+end;
+
+procedure AlignLabelWidths(const Labels: array of TLabel);
+var
+  LabelControl: TLabel;
+  DC: HDC;
+  ColumnWidth: Integer;
+  Canvas: TCanvas;
+begin
+  ColumnWidth := 0;
+  DC := GetDC(0);
+  Canvas := TCanvas.Create;
+  try
+    Canvas.Handle := DC;
+    for LabelControl in Labels do
+    begin
+      Canvas.Font.Assign(LabelControl.Font);
+      ColumnWidth := Max(ColumnWidth, Canvas.TextWidth(LabelControl.Caption));
+    end;
+  finally
+    Canvas.Free;
+    ReleaseDC(0, DC);
+  end;
+
+  for LabelControl in Labels do
+    LabelControl.Constraints.MinWidth := ColumnWidth;
 end;
 
 type

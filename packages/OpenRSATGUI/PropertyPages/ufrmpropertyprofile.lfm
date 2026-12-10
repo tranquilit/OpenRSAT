@@ -32,18 +32,20 @@ object FrmPropertyProfile: TFrmPropertyProfile
       Width = 67
       BorderSpacing.Left = 8
       Caption = 'Profile path :'
-      WordWrap = True
     end
     object Edit_ProfilePath: TEdit
+      AnchorSideLeft.Control = Label_ProfilePath
+      AnchorSideLeft.Side = asrBottom
       AnchorSideTop.Control = GroupBox_UserProfile
       AnchorSideRight.Control = GroupBox_UserProfile
       AnchorSideRight.Side = asrBottom
+      BorderSpacing.Left = 8
       Left = 142
       Height = 23
       Hint = 'Specifies a path to the user''s profile'
       Top = 8
       Width = 280
-      Anchors = [akTop, akRight]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Top = 8
       BorderSpacing.Right = 8
       ParentShowHint = False
@@ -55,28 +57,27 @@ object FrmPropertyProfile: TFrmPropertyProfile
       AnchorSideLeft.Control = GroupBox_UserProfile
       AnchorSideTop.Control = Edit_ScriptPath
       AnchorSideTop.Side = asrCenter
-      AnchorSideRight.Control = Edit_ScriptPath
       Left = 8
       Height = 15
       Top = 43
       Width = 126
-      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Left = 8
-      BorderSpacing.Right = 8
       Caption = 'Logon script path :'
-      WordWrap = True
     end
     object Edit_ScriptPath: TEdit
+      AnchorSideLeft.Control = Label_ScriptPath
+      AnchorSideLeft.Side = asrBottom
       AnchorSideTop.Control = Edit_ProfilePath
       AnchorSideTop.Side = asrBottom
       AnchorSideRight.Control = GroupBox_UserProfile
       AnchorSideRight.Side = asrBottom
+      BorderSpacing.Left = 8
       Left = 142
       Height = 23
       Hint = 'The path for the user''s logon script'
       Top = 39
       Width = 280
-      Anchors = [akTop, akRight]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Top = 8
       BorderSpacing.Right = 8
       BorderSpacing.Bottom = 8
@@ -114,14 +115,17 @@ object FrmPropertyProfile: TFrmPropertyProfile
       OnChange = RadioButton_HomeDirectoryChange
     end
     object Edit_HomeDirectory: TEdit
+      AnchorSideLeft.Control = RadioButton_HomeDirectory
+      AnchorSideLeft.Side = asrBottom
       AnchorSideRight.Control = GroupBox_HomeFolder
       AnchorSideRight.Side = asrBottom
+      BorderSpacing.Left = 8
       Left = 142
       Height = 23
       Hint = 'The home directory for the account'#13#10'If homeDrive is set and specifies a drive letter, homeDirectory must be a UNC path'#13#10'Otherwise, homeDirectory is a fully qualified local path including the drive letter'#13#10'(for example, DriveLetter**:\Directory\**Folder)'
       Top = 0
       Width = 280
-      Anchors = [akTop, akRight]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Right = 8
       ParentShowHint = False
       ShowHint = True
@@ -145,13 +149,11 @@ object FrmPropertyProfile: TFrmPropertyProfile
       AnchorSideLeft.Control = Edit_HomeDirectory
       AnchorSideTop.Control = Edit_ConnectTo
       AnchorSideTop.Side = asrCenter
-      AnchorSideRight.Side = asrCenter
       Left = 142
       Height = 23
       Hint = 'Specifies the drive letter to which to map the UNC path specified by homeDirectory'
       Top = 29
       Width = 44
-      Anchors = [akTop, akLeft, akRight]
       ItemHeight = 15
       Items.Strings = (
         'D:'
@@ -197,7 +199,7 @@ object FrmPropertyProfile: TFrmPropertyProfile
     object Edit_ConnectTo: TEdit
       AnchorSideLeft.Control = Label_ConnectTo
       AnchorSideLeft.Side = asrBottom
-      AnchorSideTop.Control = RadioButton_HomeDirectory
+      AnchorSideTop.Control = Edit_HomeDirectory
       AnchorSideTop.Side = asrBottom
       AnchorSideRight.Control = GroupBox_HomeFolder
       AnchorSideRight.Side = asrBottom

@@ -33,9 +33,6 @@ object VisProfileConfiguration: TVisProfileConfiguration
       Width = 150
       BorderSpacing.Around = 8
       Caption = 'Domain'
-      Constraints.MaxWidth = 150
-      Constraints.MinWidth = 150
-      WordWrap = True
     end
     object Label_DomainController: TLabel
       AnchorSideLeft.Control = GroupBox_Domain
@@ -47,9 +44,6 @@ object VisProfileConfiguration: TVisProfileConfiguration
       Width = 150
       BorderSpacing.Around = 8
       Caption = 'Domain Controller'
-      Constraints.MaxWidth = 150
-      Constraints.MinWidth = 150
-      WordWrap = True
     end
     object BitBtn_SearchDomains: TBitBtn
       AnchorSideLeft.Side = asrBottom
@@ -105,9 +99,6 @@ object VisProfileConfiguration: TVisProfileConfiguration
       Width = 150
       BorderSpacing.Around = 8
       Caption = 'TLS'
-      Constraints.MaxWidth = 150
-      Constraints.MinWidth = 150
-      WordWrap = True
     end
     object Label_Timeout: TLabel
       AnchorSideLeft.Control = GroupBox_Domain
@@ -119,9 +110,6 @@ object VisProfileConfiguration: TVisProfileConfiguration
       Width = 150
       BorderSpacing.Around = 8
       Caption = 'Timeout'
-      Constraints.MaxWidth = 150
-      Constraints.MinWidth = 150
-      WordWrap = True
     end
     object Edit_Timeout: TEdit
       AnchorSideLeft.Control = Label_Timeout
@@ -450,9 +438,6 @@ object VisProfileConfiguration: TVisProfileConfiguration
           Width = 150
           BorderSpacing.Around = 8
           Caption = 'Channel binding'
-          Constraints.MaxWidth = 150
-          Constraints.MinWidth = 150
-          WordWrap = True
         end
         object Label_CurrentUsername: TLabel
           AnchorSideLeft.Control = Panel_Kerberos
@@ -464,9 +449,6 @@ object VisProfileConfiguration: TVisProfileConfiguration
           Width = 150
           BorderSpacing.Around = 8
           Caption = 'Current username'
-          Constraints.MaxWidth = 150
-          Constraints.MinWidth = 150
-          WordWrap = True
         end
         object CheckBox_CurrentUsername: TCheckBox
           AnchorSideLeft.Control = Label_CurrentUsername
@@ -519,9 +501,6 @@ object VisProfileConfiguration: TVisProfileConfiguration
           Width = 150
           BorderSpacing.Around = 8
           Caption = 'Algorithm'
-          Constraints.MaxWidth = 150
-          Constraints.MinWidth = 150
-          WordWrap = True
         end
       end
       object GroupBox_Account: TGroupBox
@@ -546,9 +525,6 @@ object VisProfileConfiguration: TVisProfileConfiguration
           Width = 150
           BorderSpacing.Around = 8
           Caption = 'Username'
-          Constraints.MaxWidth = 150
-          Constraints.MinWidth = 150
-          WordWrap = True
         end
         object Label_Password: TLabel
           AnchorSideLeft.Control = GroupBox_Account
@@ -560,9 +536,6 @@ object VisProfileConfiguration: TVisProfileConfiguration
           Width = 150
           BorderSpacing.Around = 8
           Caption = 'Password'
-          Constraints.MaxWidth = 150
-          Constraints.MinWidth = 150
-          WordWrap = True
         end
         object Edit_Password: TEdit
           AnchorSideLeft.Control = Label_Password

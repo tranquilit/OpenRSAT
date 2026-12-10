@@ -77,6 +77,7 @@ type
 
 implementation
 uses
+  ucommonui,
   // Lazarus / fpc
   Controls,
   Dialogs,
@@ -206,6 +207,9 @@ var
   Item: String;
 begin
   inherited Create(TheOwner);
+
+  AlignLabelWidths([Label_FirstName, Label_LastName, Label_FullName]);
+  AlignLabelWidths([Label_Password, Label_Confirm]);
 
   BaseObj := nil;
 
