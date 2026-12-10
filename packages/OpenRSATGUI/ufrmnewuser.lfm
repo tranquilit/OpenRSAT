@@ -40,9 +40,11 @@ object FrmNewUser: TFrmNewUser
       Layout = tlCenter
     end
     object Edit_FirstName: TEdit
-      AnchorSideLeft.Control = Edit_LastName
+      AnchorSideLeft.Control = Label_FirstName
+      AnchorSideLeft.Side = asrBottom
       AnchorSideTop.Control = Panel_Page0
       AnchorSideRight.Control = Label_Initials
+      BorderSpacing.Left = 8
       Left = 120
       Height = 23
       Top = 8
@@ -95,14 +97,19 @@ object FrmNewUser: TFrmNewUser
       Layout = tlCenter
     end
     object Edit_LastName: TEdit
-      AnchorSideTop.Control = Label_LastName
+      AnchorSideLeft.Control = Label_LastName
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideTop.Control = Edit_FirstName
       AnchorSideRight.Control = Panel_Page0
       AnchorSideRight.Side = asrBottom
+      AnchorSideTop.Side = asrBottom
+      BorderSpacing.Top = 8
+      BorderSpacing.Left = 8
       Left = 120
       Height = 23
       Top = 40
       Width = 288
-      Anchors = [akTop, akRight]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Right = 16
       MaxLength = 64
       TabOrder = 2
@@ -121,15 +128,20 @@ object FrmNewUser: TFrmNewUser
       Layout = tlCenter
     end
     object Edit_FullName: TEdit
-      AnchorSideTop.Control = Label_FullName
+      AnchorSideLeft.Control = Label_FullName
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideTop.Control = Edit_LastName
       AnchorSideRight.Control = Panel_Page0
       AnchorSideRight.Side = asrBottom
+      AnchorSideTop.Side = asrBottom
+      BorderSpacing.Top = 8
+      BorderSpacing.Left = 8
       Left = 120
       Height = 23
       Hint = 'The person''s preferred name to be used when beeing displayed'
       Top = 72
       Width = 288
-      Anchors = [akTop, akRight]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Right = 16
       MaxLength = 256
       ParentShowHint = False
@@ -254,6 +266,7 @@ object FrmNewUser: TFrmNewUser
     end
     object Edit_Password: TEdit
       AnchorSideLeft.Side = asrBottom
+      AnchorSideLeft.Control = Label_Password
       AnchorSideTop.Control = Panel_Page1
       AnchorSideRight.Control = Panel_Page1
       AnchorSideRight.Side = asrBottom
@@ -261,7 +274,7 @@ object FrmNewUser: TFrmNewUser
       Height = 23
       Top = 8
       Width = 192
-      Anchors = [akTop, akRight]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Left = 8
       BorderSpacing.Top = 8
       BorderSpacing.Right = 16
@@ -283,6 +296,8 @@ object FrmNewUser: TFrmNewUser
       Layout = tlCenter
     end
     object Edit_Confirm: TEdit
+      AnchorSideLeft.Control = Label_Confirm
+      AnchorSideLeft.Side = asrBottom
       AnchorSideTop.Control = Edit_Password
       AnchorSideTop.Side = asrBottom
       AnchorSideRight.Control = Panel_Page1
@@ -291,7 +306,7 @@ object FrmNewUser: TFrmNewUser
       Height = 23
       Top = 39
       Width = 192
-      Anchors = [akTop, akRight]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Left = 8
       BorderSpacing.Top = 8
       BorderSpacing.Right = 16

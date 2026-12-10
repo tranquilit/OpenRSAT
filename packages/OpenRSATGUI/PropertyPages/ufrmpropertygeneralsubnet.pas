@@ -50,6 +50,8 @@ type
   end;
 
 implementation
+uses
+  ucommonui;
 
 {$R *.lfm}
 
@@ -92,6 +94,8 @@ end;
 constructor TFrmPropertyGeneralSubnet.Create(TheOwner: TComponent);
 begin
   inherited Create(TheOwner);
+
+  AlignLabelWidths([Label_Description, Label_Site, Label_Prefix]);
 
   fSubnets.Init();
 

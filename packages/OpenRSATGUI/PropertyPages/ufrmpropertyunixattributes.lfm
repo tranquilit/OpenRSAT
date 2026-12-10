@@ -37,8 +37,6 @@ object FrmPropertyUnixAttributes: TFrmPropertyUnixAttributes
       Top = 4
       Width = 85
       Caption = 'NIS Domain:'
-      Constraints.MinWidth = 85
-      WordWrap = True
     end
     object ComboBox_NisDomain: TComboBox
       AnchorSideLeft.Control = Label1
@@ -46,6 +44,7 @@ object FrmPropertyUnixAttributes: TFrmPropertyUnixAttributes
       AnchorSideTop.Control = Panel_NisDomain
       AnchorSideRight.Control = Panel_NisDomain
       AnchorSideRight.Side = asrBottom
+      BorderSpacing.Left = 8
       Left = 85
       Height = 23
       Top = 0
@@ -98,11 +97,7 @@ object FrmPropertyUnixAttributes: TFrmPropertyUnixAttributes
         Height = 15
         Top = 4
         Width = 85
-        AutoSize = False
         Caption = 'UID:'
-        Constraints.MaxWidth = 85
-        Constraints.MinWidth = 85
-        WordWrap = True
       end
       object Edit_Uid: TEdit
         AnchorSideLeft.Control = Label_Uid
@@ -110,6 +105,7 @@ object FrmPropertyUnixAttributes: TFrmPropertyUnixAttributes
         AnchorSideTop.Control = Panel_Uid
         AnchorSideRight.Control = Panel_Uid
         AnchorSideRight.Side = asrBottom
+        BorderSpacing.Left = 8
         Left = 85
         Height = 23
         Top = 0
@@ -145,10 +141,7 @@ object FrmPropertyUnixAttributes: TFrmPropertyUnixAttributes
         Height = 15
         Top = 4
         Width = 85
-        AutoSize = False
         Caption = 'Login Shell:'
-        Constraints.MinWidth = 85
-        WordWrap = True
       end
       object Edit_LoginShell: TEdit
         AnchorSideLeft.Control = Label_LoginShell
@@ -156,6 +149,7 @@ object FrmPropertyUnixAttributes: TFrmPropertyUnixAttributes
         AnchorSideTop.Control = Panel_LoginShell
         AnchorSideRight.Control = Panel_LoginShell
         AnchorSideRight.Side = asrBottom
+        BorderSpacing.Left = 8
         Left = 85
         Height = 23
         Top = 0
@@ -190,9 +184,6 @@ object FrmPropertyUnixAttributes: TFrmPropertyUnixAttributes
         Top = 0
         Width = 85
         Caption = 'Home Directory:'
-        Constraints.MaxWidth = 85
-        Constraints.MinWidth = 85
-        WordWrap = True
       end
       object Edit_HomeDirectory: TEdit
         AnchorSideLeft.Control = Label_HomeDirectory
@@ -201,6 +192,7 @@ object FrmPropertyUnixAttributes: TFrmPropertyUnixAttributes
         AnchorSideTop.Side = asrCenter
         AnchorSideRight.Control = Panel_HomeDirectory
         AnchorSideRight.Side = asrBottom
+        BorderSpacing.Left = 8
         Left = 85
         Height = 23
         Top = 4
@@ -235,16 +227,15 @@ object FrmPropertyUnixAttributes: TFrmPropertyUnixAttributes
         Top = 0
         Width = 85
         Caption = 'Primary group name/GID:'
-        Constraints.MaxWidth = 85
-        Constraints.MinWidth = 85
-        WordWrap = True
       end
       object ComboBox_PrimaryGroup: TComboBox
         AnchorSideLeft.Side = asrBottom
+        AnchorSideLeft.Control = Label_PrimaryGroup
         AnchorSideTop.Control = Label_PrimaryGroup
         AnchorSideTop.Side = asrCenter
         AnchorSideRight.Control = Panel_PrimaryGroup
         AnchorSideRight.Side = asrBottom
+        BorderSpacing.Left = 8
         Left = 85
         Height = 23
         Top = 4
@@ -302,7 +293,6 @@ object FrmPropertyUnixAttributes: TFrmPropertyUnixAttributes
         Top = 4
         Width = 85
         Caption = 'GID (Group ID):'
-        Constraints.MinWidth = 85
       end
       object Edit_Gid: TEdit
         AnchorSideLeft.Control = Label_Gid
@@ -310,6 +300,7 @@ object FrmPropertyUnixAttributes: TFrmPropertyUnixAttributes
         AnchorSideTop.Control = Panel_Gid
         AnchorSideRight.Control = Panel_Gid
         AnchorSideRight.Side = asrBottom
+        BorderSpacing.Left = 8
         Left = 85
         Height = 23
         Top = 0

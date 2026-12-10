@@ -51,6 +51,7 @@ type
 implementation
 
 uses
+  ucommonui,
   Dialogs,
   mormot.core.text,
   mormot.core.base,
@@ -79,6 +80,8 @@ end;
 constructor TFrmRSATOption.Create(TheOwner: TComponent; Option: TOption);
 begin
   inherited Create(TheOwner);
+
+  AlignLabelWidths([Label1, Label2, Label3]);
 
   fChanged := False;
   fRSATOption := TRSATOption(Option);

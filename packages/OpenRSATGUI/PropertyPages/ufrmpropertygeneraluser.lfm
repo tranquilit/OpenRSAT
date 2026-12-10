@@ -156,9 +156,11 @@ object FrmPropertyGeneralUser: TFrmPropertyGeneralUser
       Layout = tlCenter
     end
     object Edit_GivenName: TEdit
-      AnchorSideLeft.Control = Edit_Surname
+      AnchorSideLeft.Control = Label_GivenName
+      AnchorSideLeft.Side = asrBottom
       AnchorSideTop.Control = Panel_Top
       AnchorSideRight.Control = Label_Initials
+      BorderSpacing.Left = 8
       Left = 109
       Height = 23
       Hint = 'The person''s First Name'
@@ -191,19 +193,20 @@ object FrmPropertyGeneralUser: TFrmPropertyGeneralUser
       OnChange = Edit_InitialsChange
     end
     object Edit_Surname: TEdit
+      AnchorSideLeft.Control = Label_Surname
+      AnchorSideLeft.Side = asrBottom
       AnchorSideTop.Control = Edit_GivenName
       AnchorSideTop.Side = asrBottom
       AnchorSideRight.Control = Panel_Top
       AnchorSideRight.Side = asrBottom
+      BorderSpacing.Left = 8
       Left = 109
       Height = 23
       Hint = 'The person''s family name or last name'
       Top = 31
       Width = 280
-      Anchors = [akTop, akRight]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Top = 8
-      Constraints.MaxWidth = 280
-      Constraints.MinWidth = 280
       MaxLength = 64
       ParentShowHint = False
       ShowHint = True
@@ -211,19 +214,20 @@ object FrmPropertyGeneralUser: TFrmPropertyGeneralUser
       OnChange = Edit_SurnameChange
     end
     object Edit_DisplayName: TEdit
+      AnchorSideLeft.Control = Label_DisplayName
+      AnchorSideLeft.Side = asrBottom
       AnchorSideTop.Control = Edit_Surname
       AnchorSideTop.Side = asrBottom
       AnchorSideRight.Control = Panel_Top
       AnchorSideRight.Side = asrBottom
+      BorderSpacing.Left = 8
       Left = 109
       Height = 23
       Hint = 'The person''s preferred name to be used when beeing displayed'
       Top = 62
       Width = 280
-      Anchors = [akTop, akRight]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Top = 8
-      Constraints.MaxWidth = 280
-      Constraints.MinWidth = 280
       MaxLength = 256
       ParentShowHint = False
       ShowHint = True
@@ -231,38 +235,40 @@ object FrmPropertyGeneralUser: TFrmPropertyGeneralUser
       OnChange = Edit_DisplayNameChange
     end
     object Edit_Description: TEdit
+      AnchorSideLeft.Control = Label_Description
+      AnchorSideLeft.Side = asrBottom
       AnchorSideTop.Control = Edit_DisplayName
       AnchorSideTop.Side = asrBottom
       AnchorSideRight.Control = Panel_Top
       AnchorSideRight.Side = asrBottom
+      BorderSpacing.Left = 8
       Left = 109
       Height = 23
       Top = 93
       Width = 280
-      Anchors = [akTop, akRight]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Top = 8
-      Constraints.MaxWidth = 280
-      Constraints.MinWidth = 280
       MaxLength = 1024
       TabOrder = 4
       OnChange = Edit_DescriptionChange
     end
     object Edit_PhysicalDeliveryOfficeName: TEdit
+      AnchorSideLeft.Control = Label_DesktopProfile
+      AnchorSideLeft.Side = asrBottom
       AnchorSideTop.Control = Edit_Description
       AnchorSideTop.Side = asrBottom
       AnchorSideRight.Control = Panel_Top
       AnchorSideRight.Side = asrBottom
       AnchorSideBottom.Side = asrBottom
+      BorderSpacing.Left = 8
       Left = 109
       Height = 23
       Hint = 'The person''s office location in the user''s place of business'
       Top = 124
       Width = 280
-      Anchors = [akTop, akRight]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Top = 8
       BorderSpacing.Bottom = 8
-      Constraints.MaxWidth = 280
-      Constraints.MinWidth = 280
       MaxLength = 128
       ParentShowHint = False
       ShowHint = True
@@ -331,9 +337,11 @@ object FrmPropertyGeneralUser: TFrmPropertyGeneralUser
       Layout = tlCenter
     end
     object Edit_TelephoneNumber: TEdit
-      AnchorSideLeft.Control = Edit_Mail
+      AnchorSideLeft.Control = Label_TelephoneNumber
+      AnchorSideLeft.Side = asrBottom
       AnchorSideTop.Control = Panel_Bottom
       AnchorSideRight.Control = Btn_OtherTelephone
+      BorderSpacing.Left = 8
       Left = 109
       Height = 23
       Hint = 'The person''s phone number'
@@ -349,10 +357,12 @@ object FrmPropertyGeneralUser: TFrmPropertyGeneralUser
       OnChange = Edit_TelephoneNumberChange
     end
     object Edit_HomePage: TEdit
-      AnchorSideLeft.Control = Edit_Mail
+      AnchorSideLeft.Control = Label_HomePage
+      AnchorSideLeft.Side = asrBottom
       AnchorSideTop.Control = Edit_Mail
       AnchorSideTop.Side = asrBottom
       AnchorSideRight.Control = Btn_HomePage
+      BorderSpacing.Left = 8
       Left = 109
       Height = 23
       Hint = 'A web page that is the primary landing page of a website'
@@ -369,19 +379,20 @@ object FrmPropertyGeneralUser: TFrmPropertyGeneralUser
       OnChange = Edit_HomePageChange
     end
     object Edit_Mail: TEdit
+      AnchorSideLeft.Control = Label_Mail
+      AnchorSideLeft.Side = asrBottom
       AnchorSideTop.Control = Edit_TelephoneNumber
       AnchorSideTop.Side = asrBottom
       AnchorSideRight.Control = Panel_Bottom
       AnchorSideRight.Side = asrBottom
+      BorderSpacing.Left = 8
       Left = 109
       Height = 23
       Hint = 'The person''s E-mail address'
       Top = 39
       Width = 280
-      Anchors = [akTop, akRight]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Top = 8
-      Constraints.MaxWidth = 280
-      Constraints.MinWidth = 280
       MaxLength = 256
       ParentShowHint = False
       ShowHint = True

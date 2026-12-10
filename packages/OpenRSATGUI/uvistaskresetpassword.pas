@@ -46,6 +46,7 @@ uses
 
 procedure TVisTaskResetPassword.FormShow(Sender: TObject);
 begin
+  AlignLabelWidths([Label_NewPassword, Label_ConfirmPassword]);
   UnifyButtonsWidth([Btn_Ok, Btn_Cancel]);
 end;
 

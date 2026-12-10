@@ -83,14 +83,17 @@ object FrmPropertyTelephone: TFrmPropertyTelephone
       Caption = 'IP phone :'
     end
     object Edit_HomePhone: TEdit
+      AnchorSideLeft.Control = Label_HomePhone
+      AnchorSideLeft.Side = asrBottom
       AnchorSideTop.Control = GroupBox_Numbers
-      AnchorSideRight.Control = BitBtn_OtherIpPhone
+      AnchorSideRight.Control = BitBtn_OtherHomePhone
+      BorderSpacing.Left = 8
       Left = 115
       Height = 23
       Hint = 'The user''s main home phone number'
       Top = 8
       Width = 236
-      Anchors = [akTop, akRight]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Top = 8
       BorderSpacing.Right = 8
       MaxLength = 64
@@ -100,15 +103,18 @@ object FrmPropertyTelephone: TFrmPropertyTelephone
       OnChange = Edit_HomePhoneChange
     end
     object Edit_Pager: TEdit
+      AnchorSideLeft.Control = Label_Pager
+      AnchorSideLeft.Side = asrBottom
       AnchorSideTop.Control = Edit_HomePhone
       AnchorSideTop.Side = asrBottom
-      AnchorSideRight.Control = BitBtn_OtherIpPhone
+      AnchorSideRight.Control = BitBtn_OtherPager
+      BorderSpacing.Left = 8
       Left = 115
       Height = 23
       Hint = 'The user''s main pager number'
       Top = 39
       Width = 236
-      Anchors = [akTop, akRight]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Top = 8
       BorderSpacing.Right = 8
       MaxLength = 64
@@ -118,15 +124,18 @@ object FrmPropertyTelephone: TFrmPropertyTelephone
       OnChange = Edit_PagerChange
     end
     object Edit_Mobile: TEdit
+      AnchorSideLeft.Control = Label_Mobile
+      AnchorSideLeft.Side = asrBottom
       AnchorSideTop.Control = Edit_Pager
       AnchorSideTop.Side = asrBottom
-      AnchorSideRight.Control = BitBtn_OtherIpPhone
+      AnchorSideRight.Control = BitBtn_OtherMobile
+      BorderSpacing.Left = 8
       Left = 115
       Height = 23
       Hint = 'The user''s main mobile phone number'
       Top = 70
       Width = 236
-      Anchors = [akTop, akRight]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Top = 8
       BorderSpacing.Right = 8
       MaxLength = 64
@@ -136,15 +145,18 @@ object FrmPropertyTelephone: TFrmPropertyTelephone
       OnChange = Edit_MobileChange
     end
     object Edit_FacsimileTelephoneNumber: TEdit
+      AnchorSideLeft.Control = Label_FacsimileTelephoneNumber
+      AnchorSideLeft.Side = asrBottom
       AnchorSideTop.Control = Edit_Mobile
       AnchorSideTop.Side = asrBottom
-      AnchorSideRight.Control = BitBtn_OtherIpPhone
+      AnchorSideRight.Control = BitBtn_OtherFacsimileTelephoneNumber
+      BorderSpacing.Left = 8
       Left = 115
       Height = 23
       Hint = 'The user''s main fax number'
       Top = 101
       Width = 236
-      Anchors = [akTop, akRight]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Top = 8
       BorderSpacing.Right = 8
       MaxLength = 64
@@ -154,15 +166,18 @@ object FrmPropertyTelephone: TFrmPropertyTelephone
       OnChange = Edit_FacsimileTelephoneNumberChange
     end
     object Edit_IpPhone: TEdit
+      AnchorSideLeft.Control = Label_IpPhone
+      AnchorSideLeft.Side = asrBottom
       AnchorSideTop.Control = Edit_FacsimileTelephoneNumber
       AnchorSideTop.Side = asrBottom
       AnchorSideRight.Control = BitBtn_OtherIpPhone
+      BorderSpacing.Left = 8
       Left = 115
       Height = 23
       Hint = 'The TCP/IP address for the phone. Used by Telephony'
       Top = 132
       Width = 236
-      Anchors = [akTop, akRight]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Top = 8
       BorderSpacing.Right = 8
       BorderSpacing.Bottom = 8

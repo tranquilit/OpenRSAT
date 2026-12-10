@@ -73,6 +73,7 @@ type
 
 implementation
 uses
+  ucommonui,
   mormot.core.variants,
   mormot.net.ldap,
   uhelpersui,
@@ -155,6 +156,10 @@ end;
 constructor TFrmPropertyGeneralUser.Create(TheOwner: TComponent);
 begin
   inherited Create(TheOwner);
+
+  AlignLabelWidths([Label_GivenName, Label_Surname, Label_DisplayName,
+    Label_Description, Label_DesktopProfile, Label_TelephoneNumber,
+    Label_Mail, Label_HomePage]);
 
   fLog := TOpenRSATLog;
   if Assigned(fLog) then
