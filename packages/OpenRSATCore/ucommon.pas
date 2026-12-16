@@ -521,6 +521,12 @@ resourcestring
 
   rsEmpty = '<EMPTY>';
 
+  rsBinaryValueSummary = '<Binary data: % bytes>';
+  rsBinaryValuesSummary = '<Binary data: % values, % bytes>';
+  rsLargeValueSummary = '<Large value: % bytes>';
+  rsLargeValuesSummary = '<% values, % bytes>';
+  rsAdditionalValues = ' (+% values)';
+
 const
   DAYS_BETWEEN_1601_AND_1900 = 109205;
   HUNDRED_OF_MS_IN_A_DAY = 864000000000;

@@ -81,14 +81,62 @@ uses
 {$R *.lfm}
 
 const
-  MAX_ATTRIBUTE_PREVIEW_LENGTH = 1000;
+  MAX_ATTRIBUTE_RAW_PREVIEW = 4096;
+  MAX_ATTRIBUTE_TEXT_PREVIEW = 160;
 
-function LimitAttributePreview(const AValue: RawUtf8): RawUtf8;
+function BuildAttributePreview(AAttribute: TLdapAttribute; ABinary: Boolean = False): RawUtf8;
+var
+  TotalSize, ValueSize, i: Integer;
+  Value: RawUtf8;
+  Suffix: String;
 begin
-  if Length(AValue) > MAX_ATTRIBUTE_PREVIEW_LENGTH then
-    result := FormatUtf8('%...', [Copy(AValue, 1, MAX_ATTRIBUTE_PREVIEW_LENGTH - 3)])
-  else
-    result := AValue;
+  result := '';
+
+  if not Assigned(AAttribute) or (AAttribute.Count = 0) then
+    Exit;
+
+  if AAttribute.KnownTypeStorage = atsUnicodePwd then
+  begin
+    result := AAttribute.GetReadable(0);
+    Exit;
+  end;
+
+  TotalSize := 0;
+
+  for i := 0 to AAttribute.Count - 1 do
+  begin
+    ValueSize := Length(AAttribute.GetRaw(i));
+    Inc(TotalSize, ValueSize);
+  end;
+
+  if ABinary then
+  begin
+    if AAttribute.Count = 1 then
+      result := FormatUtf8(rsBinaryValueSummary, [TotalSize])
+    else
+      result := FormatUtf8(rsBinaryValuesSummary, [AAttribute.Count, TotalSize]);
+    Exit;
+  end;
+
+  if TotalSize > MAX_ATTRIBUTE_RAW_PREVIEW then
+  begin
+    if AAttribute.Count = 1 then
+      result := FormatUtf8(rsLargeValueSummary, [TotalSize])
+    else
+      result := FormatUtf8(rsLargeValuesSummary, [AAttribute.Count, TotalSize]);
+    Exit;
+  end;
+
+  Value := AAttribute.GetReadable(0);
+
+  Suffix := '';
+
+  if AAttribute.Count > 1 then
+    Suffix := FormatUtf8(rsAdditionalValues, [AAttribute.Count - 1]);
+
+  if Length(Value) > MAX_ATTRIBUTE_TEXT_PREVIEW - Length(Suffix) then
+    Value := FormatUtf8('%...' , [Copy(Value, 1, MAX_ATTRIBUTE_TEXT_PREVIEW - Length(Suffix) - 3)]);
+  result := FormatUtf8('%%', [Value, Suffix]);
 end;
 
 { TFrmPropertyAttributes }
@@ -197,37 +245,22 @@ procedure TFrmPropertyAttributes.List_AttributesGetText(
 var
   NodeData: PDocVariantData;
   AttributeName: RawUtf8;
-  AttributeValues: TRawUtf8DynArray;
-  len: SizeInt;
-  GridColumn: TTisGridColumn;
+  Attribute: TLdapAttribute;
 begin
   if aColumn <> 1 then
     Exit;
 
+  aText := '';
+
   NodeData := List_Attributes.GetNodeAsPDocVariantData(aNode);
   if not Assigned(NodeData) then
     Exit;
+
   AttributeName := NodeData^.U['attribute'];
 
-  AttributeValues := fProperty.GetAllReadable(AttributeName);
-  Len := Length(AttributeValues);
-  aText := '';
-  if Len = 0 then
-    Exit;
+  Attribute := fProperty.EditSession.Get(AttributeName);
 
-  aText := String.Join('; ', TStringArray(AttributeValues));
-  if Length(aText) > MAX_ATTRIBUTE_PREVIEW_LENGTH then
-  begin
-    aText := LimitAttributePreview(aText);
-    Exit;
-  end;
-  if Len > 1 then
-  begin
-    GridColumn := List_Attributes.FindColumnByIndex(aColumn);
-    if Assigned(GridColumn) then
-      if GridColumn.Width <= List_Attributes.Canvas.TextWidth(aText) then
-        aText := FormatUtf8('%; range=0-%', [AttributeValues[0], Len]);
-  end;
+  aText := BuildAttributePreview(Attribute);
 end;
 
 constructor TFrmPropertyAttributes.Create(TheOwner: TComponent);
