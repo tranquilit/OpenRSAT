@@ -24,32 +24,6 @@ uses
 type
 
   { TVisAttributeEditor }
-  TLdapSyntax = (
-    lsInvalid,
-    lsBoolean,                    // 2.5.5.8  - 1
-    lsEnumeration,                // 2.5.5.9  - 10
-    lsInteger,                    // 2.5.5.9  - 2
-    lsLargeInteger,               // 2.5.5.16 - 65
-    lsObjectAccessPoint,          // 2.5.5.14 - 127
-    lsObjectDNString,             // 2.5.5.14 - 127
-    lsObjectORName,               // 2.5.5.7  - 127
-    lsObjectDNBinary,             // 2.5.5.7  - 127
-    lsObjectDSDN,                 // 2.5.5.1  - 127
-    lsObjectPresentationAddress,  // 2.5.5.13 - 127
-    lsObjectReplicaLink,          // 2.5.5.10 - 127
-    lsStringCase,                 // 2.5.5.3  - 27
-    lsStringIA5,                  // 2.5.5.5  - 22
-    lsStringNTSecDesc,            // 2.5.5.15 - 66
-    lsStringNumeric,              // 2.5.5.6  - 18
-    lsStringObjectIdentifier,     // 2.5.5.2  - 6
-    lsStringOctet,                // 2.5.5.10 - 4
-    lsStringPrintable,            // 2.5.5.5  - 19
-    lsStringSid,                  // 2.5.5.17 - 4
-    lsStringTeletex,              // 2.5.5.4  - 20
-    lsStringUnicode,              // 2.5.5.12 - 64
-    lsStringUTCTime,              // 2.5.5.11 - 23
-    lsStringGenerelizedTime       // 2.5.5.11 - 24
-  );
 
   TVisAttributeEditor = class(TForm)
     Action_Up: TAction;
@@ -113,8 +87,6 @@ type
     property LdapClient: TLdapClient read fLdapClient write fLdapClient;
   end;
 
-  function TLdapSyntaxFromString(AttributeSyntax, oMSyntax, oMObjectClass: RawUtf8): TLdapSyntax;
-
 implementation
 
 uses
@@ -122,68 +94,8 @@ uses
   mormot.core.datetime,
   mormot.core.os,
   ucommon,
-  ucommonui;
-
-function TLdapSyntaxFromString(AttributeSyntax, oMSyntax, oMObjectClass: RawUtf8): TLdapSyntax;
-begin
-  case AttributeSyntax of
-  '2.5.5.8': result := lsBoolean;
-  '2.5.5.9':
-    case oMSyntax of
-      '10': result := lsEnumeration;
-      '2': result := lsInteger;
-      else
-        result := lsInvalid;
-    end;
-  '2.5.5.16': result := lsLargeInteger;
-  '2.5.5.14':
-    case oMObjectClass of
-      '1.3.12.2.1011.28.0.702': result := lsObjectAccessPoint;
-      '1.2.840.113556.1.1.1.12': result := lsObjectDNString;
-      else
-        result := lsInvalid;
-    end;
-  '2.5.5.7':
-    case oMObjectClass of
-      '2.6.6.1.2.5.11.29': result := lsObjectORName;
-      '1.2.840.113556.1.1.1.11': result := lsObjectDNBinary;
-      else
-        result := lsInvalid;
-    end;
-  '2.5.5.1': result := lsObjectDSDN;
-  '2.5.5.13': result := lsObjectPresentationAddress;
-  '2.5.5.3': result := lsStringCase;
-  '2.5.5.5':
-    case oMSyntax of
-      '22': result := lsStringIA5;
-      '19': result := lsStringPrintable;
-      else
-        result := lsInvalid;
-    end;
-  '2.5.5.15': result := lsStringNTSecDesc;
-  '2.5.5.6': result := lsStringNumeric;
-  '2.5.5.2': result := lsStringObjectIdentifier;
-  '2.5.5.10':
-    case oMSyntax of
-      '127': result := lsObjectReplicaLink;
-      '4': result := lsStringOctet;
-      else
-        result := lsInvalid;
-    end;
-  '2.5.5.17': result := lsStringSid;
-  '2.5.5.4': result := lsStringTeletex;
-  '2.5.5.12': result := lsStringUnicode;
-  '2.5.5.11':
-    case oMSyntax of
-      '23': result := lsStringUTCTime;
-      '24': result := lsStringGenerelizedTime;
-      else
-        result := lsInvalid;
-    end;
-  else
-    result := lsInvalid;
-  end;
-end;
+  ucommonui,
+  uldapschema;
 
 {$R *.lfm}
 
@@ -315,7 +227,7 @@ begin
   end;
 
 
-  syntax := TLdapSyntaxFromString(attributeSyntax, oMSyntax, oMObjectClass);
+  syntax := ResolveLdapSyntax(attributeSyntax, StrToInt(oMSyntax), oMObjectClass);
 
   case syntax of
     lsStringCase,

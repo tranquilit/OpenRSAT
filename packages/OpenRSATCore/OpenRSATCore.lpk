@@ -169,6 +169,10 @@
         <Filename Value="uldapedit.pas"/>
         <UnitName Value="uldapedit"/>
       </Item>
+      <Item>
+        <Filename Value="uldapschema.pas"/>
+        <UnitName Value="uldapschema"/>
+      </Item>
     </Files>
     <i18n>
       <OutDir Value="languages"/>

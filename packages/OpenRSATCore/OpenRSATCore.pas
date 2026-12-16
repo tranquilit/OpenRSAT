@@ -17,7 +17,7 @@ uses
   ugeneralpropertysitelinkbridge, udoublelistlogic, unewsitelinkbridge, ulog, 
   ugeneralpropertyserver, ugeneralpropertyntdsdsa, uschedulinglogic, 
   ugeneralpropertyntds, uwindows.ncrypt, uldapclient, udnsservice, uldapedit, 
-  LazarusPackageIntf;
+  uldapschema, LazarusPackageIntf;
 
 implementation
 
