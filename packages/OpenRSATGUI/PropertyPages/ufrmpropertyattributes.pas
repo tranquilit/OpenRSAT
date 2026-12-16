@@ -80,6 +80,17 @@ uses
 
 {$R *.lfm}
 
+const
+  MAX_ATTRIBUTE_PREVIEW_LENGTH = 1000;
+
+function LimitAttributePreview(const AValue: RawUtf8): RawUtf8;
+begin
+  if Length(AValue) > MAX_ATTRIBUTE_PREVIEW_LENGTH then
+    result := FormatUtf8('%...', [Copy(AValue, 1, MAX_ATTRIBUTE_PREVIEW_LENGTH - 3)])
+  else
+    result := AValue;
+end;
+
 { TFrmPropertyAttributes }
 
 procedure TFrmPropertyAttributes.Timer_SearchInGridTimer(Sender: TObject);
@@ -199,13 +210,23 @@ begin
   AttributeName := NodeData^.U['attribute'];
 
   AttributeValues := fProperty.GetAllReadable(AttributeName);
+  Len := Length(AttributeValues);
+  aText := '';
+  if Len = 0 then
+    Exit;
 
   aText := String.Join('; ', TStringArray(AttributeValues));
-  GridColumn := List_Attributes.FindColumnByIndex(aColumn);
-  if GridColumn.Width <= List_Attributes.Canvas.TextWidth(aText) then
+  if Length(aText) > MAX_ATTRIBUTE_PREVIEW_LENGTH then
   begin
-    len := Length(AttributeValues);
-    aText := FormatUtf8('%; range=0-%', [AttributeValues[0], Len]);
+    aText := LimitAttributePreview(aText);
+    Exit;
+  end;
+  if Len > 1 then
+  begin
+    GridColumn := List_Attributes.FindColumnByIndex(aColumn);
+    if Assigned(GridColumn) then
+      if GridColumn.Width <= List_Attributes.Canvas.TextWidth(aText) then
+        aText := FormatUtf8('%; range=0-%', [AttributeValues[0], Len]);
   end;
 end;
 
