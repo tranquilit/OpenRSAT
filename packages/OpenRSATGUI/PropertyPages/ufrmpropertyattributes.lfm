@@ -45,6 +45,12 @@ object FrmPropertyAttributes: TFrmPropertyAttributes
         Text = 'value'
         Width = 345
         PropertyName = 'value'
+      end    
+      item
+        Options = [coAllowClick, coDraggable, coEnabled, coParentBidiMode, coParentColor, coResizable, coShowDropMark, coAllowFocus, coWrapCaption, coEditable]
+        Position = 2
+        Text = 'Syntax'
+        PropertyName = 'syntax'
       end>
     Header.DefaultHeight = 18
     Header.Height = 28

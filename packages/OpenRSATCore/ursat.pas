@@ -10,7 +10,8 @@ uses
   ursatldapclient,
   uldapconfigs,
   ursatoption,
-  uoption;
+  uoption,
+  uldapschema;
 
 type
 
@@ -21,6 +22,7 @@ type
     fLdapClient: TRsatLdapClient;
     fLdapConfig: TLdapConfigs;
     fRSATOption: TRSATOption;
+    fLdapSchema: TLdapSchema;
 
   public
     constructor Create(AOnOptionChange: TProcRsatOptionOfObject);
@@ -30,6 +32,7 @@ type
     property LdapClient: TRsatLdapClient read fLdapClient write fLdapClient;
     property LdapConfigs: TLdapConfigs read fLdapConfig;
     property RsatOption: TRsatOption read fRsatOption;
+    property LdapSchema: TLdapSchema read fLdapSchema;
   end;
 
 implementation
@@ -42,6 +45,7 @@ begin
   fLdapConfig := TLdapConfigs.Create;
   fRSATOption := TRsatOption.Create;
   fRSATOption.RegisterObserver(AOnOptionChange);
+  fLdapSchema := TLdapSchema.Create(fLdapClient);
 end;
 
 destructor TRSAT.Destroy;
@@ -49,6 +53,7 @@ begin
   FreeAndNil(fLdapClient);
   FreeAndNil(fLdapConfig);
   FreeAndNil(fRSATOption);
+  FreeAndNil(fLdapSchema);
 
   inherited Destroy;
 end;

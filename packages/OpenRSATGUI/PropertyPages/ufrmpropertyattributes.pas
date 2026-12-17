@@ -16,7 +16,7 @@ uses
   mormot.core.log, mormot.core.variants, mormot.net.ldap,
   uproperty,
   upropertyframe, VirtualTrees, Graphics, Menus,
-  ulog;
+  ulog, uldapschema;
 
 type
 
@@ -196,7 +196,7 @@ begin
 
   vis := TVisAttributeEditor.Create(self, Attribute, List_Attributes.FocusedRow^.S['attribute']);
   try
-    vis.LdapClient := fProperty.RSAT.LdapClient;
+    vis.RSAT := fProperty.RSAT;
     if (vis.ShowModal <> mrOK) then
       Exit;
 
@@ -246,6 +246,7 @@ var
   NodeData: PDocVariantData;
   AttributeName: RawUtf8;
   Attribute: TLdapAttribute;
+  AttributeSyntax: TLdapSyntax;
 begin
   if aColumn <> 1 then
     Exit;
@@ -257,10 +258,10 @@ begin
     Exit;
 
   AttributeName := NodeData^.U['attribute'];
-
+  AttributeSyntax := TLdapSyntax(NodeData^.I['syntax']);
   Attribute := fProperty.EditSession.Get(AttributeName);
 
-  aText := BuildAttributePreview(Attribute);
+  aText := BuildAttributePreview(Attribute, LdapSyntaxIsBinary(AttributeSyntax));
 end;
 
 constructor TFrmPropertyAttributes.Create(TheOwner: TComponent);
@@ -280,6 +281,8 @@ var
   Row: TDocVariantData;
   Attributes, value: TRawUtf8DynArray;
   Attribute: RawUtf8;
+  Schema: TLdapSchema;
+  AttributeDefinition: TLdapAttributeSchema;
 begin
   if Assigned(fLog) then
     fLog.Add.Log(sllTrace, 'Update', Self);
@@ -290,6 +293,14 @@ begin
   Row.Init(JSON_FAST);
   List_Attributes.Clear;
   List_Attributes.FocusedColumn := 0;
+
+  Schema := fProperty.RSAT.LdapSchema;
+  if Assigned(Schema) then
+  begin
+    if Schema.AttributeLoadState = slsNotLoaded then
+      Schema.LoadAttributes;
+  end;
+
   List_Attributes.BeginUpdate;
   try
     for Attribute in Attributes do
@@ -299,6 +310,8 @@ begin
       begin
         Row.AddOrUpdateValue('attribute', Attribute);
         Row.AddOrUpdateValue('value', fProperty.EditSession.GetVariant(Attribute));
+        if Schema.TryGetAttribute(Attribute, AttributeDefinition) then
+          Row.AddOrUpdateValue('syntax', Integer(AttributeDefinition.Syntax));
         List_Attributes.Data.AddItem(Row);
         Row.Clear;
       end;

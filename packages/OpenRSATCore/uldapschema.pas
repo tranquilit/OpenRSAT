@@ -8,11 +8,13 @@ uses
   Classes,
   SysUtils,
   mormot.core.base,
+  mormot.core.text,
   mormot.net.ldap;
 
 const
   LDAP_ATTRIBUTE_SCHEMA_FIELDS:
-    array[0..15] of RawUtf8 = (
+    array[0..16] of RawUtf8 = (
+      'distinguishedName',
       'lDAPDisplayName',
       'cn',
       'description',
@@ -31,7 +33,26 @@ const
       'linkID'
     );
 
+  LDAP_CLASS_SCHEMA_FIELDS:
+    array[0..12] of RawUtf8 = (
+      'distinguishedName',
+      'lDAPDisplayName',
+      'cn',
+      'governsID',
+      'schemaIDGUID',
+      'subClassOf',
+      'objectClassCategory',
+      'mustContain',
+      'mayContain',
+      'systemMustContain',
+      'systemMayContain',
+      'auxiliaryClass',
+      'systemAuxiliaryClass'
+    );
+
 type
+
+  ELdapSchemaException = class(ESynException);
 
   TLdapSyntax = (
     lsInvalid,
@@ -59,13 +80,6 @@ type
     lsStringUTCTime,              // 2.5.5.11 - 23  // time
     lsStringGenerelizedTime       // 2.5.5.11 - 24  // time
   );
-
-  TLdapSyntaxDefinition = record
-    AttributeSyntax: RawUtf8;
-    OMSyntax: Integer;
-    OMObjectClass: RawByteString;
-    Syntax: TLdapSyntax;
-  end;
 
   TLdapSchemaBoolean = (
     lsbUnknown,
@@ -249,7 +263,7 @@ end;
 
 function LdapSyntaxIsBinary(Syntax: TLdapSyntax): Boolean;
 begin
-  result := Syntax in [lsObjectDNBinary, lsStringOctet, lsStringNTSecDesc, lsObjectReplicaLink];
+  result := Syntax in [lsInvalid, lsObjectDNBinary, lsStringNTSecDesc, lsObjectReplicaLink];
 end;
 
 function LdapSyntaxIsInteger(Syntax: TLdapSyntax): Boolean;
@@ -259,7 +273,7 @@ end;
 
 function LdapSyntaxIsString(Syntax: TLdapSyntax): Boolean;
 begin
-  result := Syntax in [lsObjectAccessPoint, lsObjectDNString, lsObjectORName, lsObjectDSDN, lsObjectPresentationAddress,
+  result := Syntax in [lsStringOctet, lsObjectAccessPoint, lsObjectDNString, lsObjectORName, lsObjectDSDN, lsObjectPresentationAddress,
   lsStringCase, lsStringIA5, lsStringNumeric, lsStringObjectIdentifier, lsStringPrintable, lsStringSid, lsStringTeletex, lsStringUnicode];
 end;
 
@@ -274,6 +288,15 @@ begin
   if not Assigned(Attribute) or (Attribute.Count <= 0) then
     Exit;
   Value := Attribute.GetReadable(0);
+  result := True;
+end;
+
+function AttributeToRawByteString(Attribute: TLdapAttribute; out Value: RawByteString): Boolean;
+begin
+  result := False;
+  if not Assigned(Attribute) or (Attribute.Count <= 0) then
+    Exit;
+  Value := Attribute.GetRaw(0);
   result := True;
 end;
 
@@ -330,49 +353,56 @@ end;
 function TryParseAttributeSchema(AEntry: TLdapResult; out
   ADefinition: TLdapAttributeSchema): Boolean;
 begin
+  result := False;
   ADefinition := Default(TLdapAttributeSchema);
 
-  result := AttributeToRawUtf8(AEntry.Find('distinguishedName'), ADefinition.DistinguishedName) and
-    AttributeToRawUtf8(AEntry.Find('lDAPDisplayName'), ADefinition.LdapDisplayName) and
-    AttributeToRawUtf8(AEntry.Find('cn'), ADefinition.CommonName) and
-    AttributeToRawUtf8(AEntry.Find('description'), ADefinition.Description) and
-    AttributeToRawUtf8(AEntry.Find('attributeID'), ADefinition.AttributeID) and
-    AttributeToRawUtf8(AEntry.Find('schemaIDGUID'), ADefinition.SchemaIDGUID) and
-    AttributeToRawUtf8(AEntry.Find('attributeSyntax'), ADefinition.AttributeSyntax) and
-    AttributeToInteger(AEntry.Find('oMSyntax'), ADefinition.OMSyntax) and
-    AttributeToSchemaBool(AEntry.Find('isSingleValued'), ADefinition.IsSingleValued) and
-    AttributeToSchemaBool(AEntry.Find('systemOnly'), ADefinition.SystemOnly) and
-    AttributeToSchemaBool(AEntry.Find('isDefunct'), ADefinition.IsDefunct) and
-    AttributeToInteger(AEntry.Find('searchFlags'), ADefinition.SearchFlags) and
-    AttributeToInteger(AEntry.Find('systemFlags'), ADefinition.SystemFlags) and
+  try
+    AttributeToRawUtf8(AEntry.Find('distinguishedName'), ADefinition.DistinguishedName);
+    AttributeToRawUtf8(AEntry.Find('lDAPDisplayName'), ADefinition.LdapDisplayName);
+    AttributeToRawUtf8(AEntry.Find('cn'), ADefinition.CommonName);
+    AttributeToRawUtf8(AEntry.Find('attributeID'), ADefinition.AttributeID);
+    AttributeToRawUtf8(AEntry.Find('schemaIDGUID'), ADefinition.SchemaIDGUID);
+    AttributeToRawUtf8(AEntry.Find('attributeSyntax'), ADefinition.AttributeSyntax);
+    AttributeToInteger(AEntry.Find('oMSyntax'), ADefinition.OMSyntax);
+    AttributeToSchemaBool(AEntry.Find('isSingleValued'), ADefinition.IsSingleValued);
+    AttributeToSchemaBool(AEntry.Find('systemOnly'), ADefinition.SystemOnly);
+    AttributeToSchemaBool(AEntry.Find('isDefunct'), ADefinition.IsDefunct);
+    AttributeToInteger(AEntry.Find('searchFlags'), ADefinition.SearchFlags);
+    AttributeToInteger(AEntry.Find('systemFlags'), ADefinition.SystemFlags);
     AttributeToInteger(AEntry.Find('linkID'), ADefinition.LinkID);
-
-  ADefinition.Range.HasLower := AttributeToInt64(AEntry.Find('rangeLower'), ADefinition.Range.Lower);
-  ADefinition.Range.HasUpper := AttributeToInt64(AEntry.Find('rangeUpper'), ADefinition.Range.Upper);
-
-  //OMObjectClass: RawByteString;
-  //Syntax: TLdapSyntax;
-
+    AttributeToRawByteString(AEntry.Find('OMObjectClass'), ADefinition.OMObjectClass);
+    AttributeToRawUtf8(AEntry.Find('description'), ADefinition.Description);
+    ADefinition.Range.HasLower := AttributeToInt64(AEntry.Find('rangeLower'), ADefinition.Range.Lower);
+    ADefinition.Range.HasUpper := AttributeToInt64(AEntry.Find('rangeUpper'), ADefinition.Range.Upper);
+    ADefinition.Syntax := ResolveLdapSyntax(ADefinition.AttributeSyntax, ADefinition.OMSyntax, ADefinition.OMObjectClass);
+    result := True;
+  finally
+  end;
 end;
 
 function TryParseClassSchema(AEntry: TLdapResult; out
   ADefinition: TLdapClassSchema): Boolean;
 begin
+  result := False;
   ADefinition := Default(TLdapClassSchema);
 
-  result := AttributeToRawUtf8(AEntry.Find('distinguishedName'), ADefinition.DistinguishedName) and
-    AttributeToRawUtf8(AEntry.Find('lDAPDisplayName'), ADefinition.LdapDisplayName) and
-    AttributeToRawUtf8(AEntry.Find('cn'), ADefinition.CommonName) and
-    AttributeToRawUtf8(AEntry.Find('governsID'), ADefinition.GovernsID) and
-    AttributeToRawUtf8(AEntry.Find('schemaIDGUID'), ADefinition.SchemaIDGUID) and
-    AttributeToRawUtf8(AEntry.Find('subClassOf'), ADefinition.SubClassOf) and
-    AttributeToInteger(AEntry.Find('objectClassCategory'), ADefinition.ObjectClassCategory) and
-    AttributeToRawUtf8DynArray(AEntry.Find('mustContain'), ADefinition.MustContain) and
-    AttributeToRawUtf8DynArray(AEntry.Find('mayContain'), ADefinition.MayContain) and
-    AttributeToRawUtf8DynArray(AEntry.Find('systemMustContain'), ADefinition.SystemMustContain) and
-    AttributeToRawUtf8DynArray(AEntry.Find('systemMayContain'), ADefinition.SystemMayContain) and
-    AttributeToRawUtf8DynArray(AEntry.Find('auxiliaryClass'), ADefinition.AuxiliaryClass) and
+  try
+    AttributeToRawUtf8(AEntry.Find('distinguishedName'), ADefinition.DistinguishedName);
+    AttributeToRawUtf8(AEntry.Find('lDAPDisplayName'), ADefinition.LdapDisplayName);
+    AttributeToRawUtf8(AEntry.Find('cn'), ADefinition.CommonName);
+    AttributeToRawUtf8(AEntry.Find('governsID'), ADefinition.GovernsID);
+    AttributeToRawUtf8(AEntry.Find('schemaIDGUID'), ADefinition.SchemaIDGUID);
+    AttributeToRawUtf8(AEntry.Find('subClassOf'), ADefinition.SubClassOf);
+    AttributeToInteger(AEntry.Find('objectClassCategory'), ADefinition.ObjectClassCategory);
+    AttributeToRawUtf8DynArray(AEntry.Find('mustContain'), ADefinition.MustContain);
+    AttributeToRawUtf8DynArray(AEntry.Find('mayContain'), ADefinition.MayContain);
+    AttributeToRawUtf8DynArray(AEntry.Find('systemMustContain'), ADefinition.SystemMustContain);
+    AttributeToRawUtf8DynArray(AEntry.Find('systemMayContain'), ADefinition.SystemMayContain);
+    AttributeToRawUtf8DynArray(AEntry.Find('auxiliaryClass'), ADefinition.AuxiliaryClass);
     AttributeToRawUtf8DynArray(AEntry.Find('systemAuxiliaryClass'), ADefinition.SystemAuxiliaryClass);
+    result := True;
+  finally
+  end;
 end;
 
 { TLdapSchema }
@@ -403,13 +433,77 @@ begin
 end;
 
 function TLdapSchema.LoadAttributes: Boolean;
+var
+  c: SizeInt;
+  i: Integer;
 begin
   result := False;
+
+  try
+    if fAttributeLoadState = slsLoaded then
+      ELdapSchemaException.RaiseU('Attributes schema already loaded');
+    if not Assigned(fLdapClient) or not fLdapClient.Connected then
+      ELdapSchemaException.RaiseU('Missing LDAP client or LDAP client not connected');
+
+    fLdapClient.SearchBegin();
+    try
+      repeat
+        if not fLdapClient.Search(fLdapClient.SchemaDN, False, '(objectClass=attributeSchema)', LDAP_ATTRIBUTE_SCHEMA_FIELDS) then
+          ELdapSchemaException.RaiseU(fLdapClient.ResultString);
+        c := Length(fAttributes);
+        SetLength(fAttributes, c + fLdapClient.SearchResult.Count);
+        for i := 0 to fLdapClient.SearchResult.Count - 1 do
+          TryParseAttributeSchema(fLdapClient.SearchResult.Items[i], fAttributes[c + i]);
+      until fLdapClient.SearchCookie = '';
+    finally
+      fLdapClient.SearchEnd;
+    end;
+    fAttributeLoadState := slsLoaded;
+    result := True;
+  except
+    on E: Exception do
+    begin
+      fLastError := FormatUtf8('LoadAttributes failure: %', [E.Message]);
+      fAttributeLoadState := slsError;
+    end;
+  end;
 end;
 
 function TLdapSchema.LoadClasses: Boolean;
+var
+  c: SizeInt;
+  i: Integer;
 begin
   result := False;
+
+  try
+    if fClassLoadState = slsLoaded then
+      ELdapSchemaException.RaiseU('Classes schema already loaded');
+    if not Assigned(fLdapClient) or not fLdapClient.Connected then
+      ELdapSchemaException.RaiseU('Missing LDAP client or LDAP client not connected');
+
+    fLdapClient.SearchBegin();
+    try
+      repeat
+        if not fLdapClient.Search(fLdapClient.SchemaDN, False, '(objectClass=classSchema)', LDAP_CLASS_SCHEMA_FIELDS) then
+          ELdapSchemaException.RaiseU(fLdapClient.ResultString);
+        c := Length(fClasses);
+        SetLength(fClasses, c + fLdapClient.SearchResult.Count);
+        for i := 0 to fLdapClient.SearchResult.Count - 1 do
+          TryParseClassSchema(fLdapClient.SearchResult.Items[i], fClasses[c + i]);
+      until fLdapClient.SearchCookie = '';
+    finally
+      fLdapClient.SearchEnd;
+    end;
+    fClassLoadState := slsLoaded;
+    result := True;
+  except
+    on E: Exception do
+    begin
+      fLastError := FormatUtf8('LoadClasses failure: %', [E.Message]);
+      fAttributeLoadState := slsError;
+    end;
+  end;
 end;
 
 function TLdapSchema.Reload: Boolean;

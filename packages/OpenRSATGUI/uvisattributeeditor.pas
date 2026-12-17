@@ -19,7 +19,8 @@ uses
   DateTimePicker,
   mormot.core.variants,
   mormot.net.ldap,
-  mormot.core.base;
+  mormot.core.base,
+  ursat;
 
 type
 
@@ -70,6 +71,7 @@ type
     fData: TLdapAttribute;
     fAttributeName: RawUtf8;
     fAttr: TLdapAttribute;
+    fRSAT: TRSAT;
 
     procedure EditString(isSingleValue: Boolean);
     procedure EditTime(isSingleValue: Boolean);
@@ -84,7 +86,7 @@ type
     destructor Destroy; override;
 
     property Attr: TLdapAttribute read GetAttr;
-    property LdapClient: TLdapClient read fLdapClient write fLdapClient;
+    property RSAT: TRSAT read fRSAT write fRSAT;
   end;
 
 implementation
@@ -203,33 +205,18 @@ var
   attributeSyntax, oMSyntax, oMObjectClass: RawUtf8;
   isSingleValue: Boolean;
   syntax: TLdapSyntax;
+  AttributeSchema: TLdapAttributeSchema;
 begin
   PageControl1.ShowTabs := False;
 
-  Attributes := LdapClient.SearchObject(
-    FormatUtf8('CN=Schema,%', [LdapClient.ConfigDN]),
-    FormatUtf8('(lDAPDisplayName=%)', [LdapEscape(fData.AttributeName)]),
-    ['attributeSyntax', 'oMSyntax', 'oMObjectClass', 'isSingleValued'],
-    lssSingleLevel
-  );
+  if (fRSAT.LdapSchema.AttributeLoadState = slsNotLoaded) then
+    if not fRSAT.LdapSchema.LoadAttributes then
+      Exit;
 
-  attributeSyntax := Attributes.Find('attributeSyntax').GetReadable();
+  if not fRSAT.LdapSchema.TryGetAttribute(fAttributeName, AttributeSchema) then
+    Exit;
 
-  oMSyntax := Attributes.Find('oMSyntax').GetReadable();
-
-  oMObjectClass := Attributes.Find('oMObjectClass').GetReadable();
-
-  case Attributes.Find('isSingleValued').GetReadable() of
-    'TRUE': isSingleValue := True;
-    'FALSE': isSingleValue := False;
-    else
-      isSingleValue := True;
-  end;
-
-
-  syntax := ResolveLdapSyntax(attributeSyntax, StrToInt(oMSyntax), oMObjectClass);
-
-  case syntax of
+  case AttributeSchema.Syntax of
     lsStringCase,
     lsStringIA5,
     lsStringNTSecDesc,
@@ -337,13 +324,9 @@ end;
 
 constructor TVisAttributeEditor.Create(TheOwner: TComponent;
   Data: TLdapAttribute; AttributeName: RawUtf8);
-var
-  attributeSyntax, oMSyntax, oMObjectClass: RawUtf8;
-  syntax: TLdapSyntax;
-  isSingleValue: Boolean;
-  Attributes: TLdapResult;
 begin
   inherited Create(TheOwner);
+
   fAttributeName := AttributeName;
   if Assigned(Data) then
     fData := TLdapAttribute(Data.Clone)
