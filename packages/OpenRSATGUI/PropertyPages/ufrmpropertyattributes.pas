@@ -10,6 +10,7 @@ uses
   Forms,
   Controls,
   StdCtrls,
+  Dialogs,
   Buttons, ExtCtrls, ActnList,
   tis.ui.grid.core,
   mormot.core.base,
@@ -188,28 +189,36 @@ end;
 
 procedure TFrmPropertyAttributes.Action_ModifyExecute(Sender: TObject);
 var
-  vis: TVisAttributeEditor;
+  Vis: TVisAttributeEditor;
   Attribute: TLdapAttribute;
   i: Integer;
 begin
-  Attribute := fProperty.EditSession.Get(List_Attributes.FocusedRow^.S['attribute']);
-
-  vis := TVisAttributeEditor.Create(self, Attribute, List_Attributes.FocusedRow^.S['attribute']);
   try
-    vis.RSAT := fProperty.RSAT;
-    if (vis.ShowModal <> mrOK) then
-      Exit;
+    Attribute := fProperty.EditSession.Get(List_Attributes.FocusedRow^.S['attribute']);
+    if not Assigned(Attribute) then
+      raise Exception.Create('Cannot retrieve attribute');
 
-    if Vis.Attr.Count <= 0 then
-    begin
-      fProperty.Add(Vis.Attr.AttributeName, '');
-      Exit;
+    Vis := TVisAttributeEditor.Create(Self, Attribute);
+    try
+      Vis.RSAT := fProperty.RSAT;
+
+      if (vis.ShowModal <> mrOK) then
+        Exit;
+
+      if vis.Attr.Count <= 0 then
+      begin
+        fProperty.Add(Vis.Attr.AttributeName, '');
+        Exit;
+      end;
+      fProperty.Add(vis.Attr.AttributeName, vis.Attr.GetReadable(0));
+      for i := 1 to Vis.Attr.Count - 1 do
+        fProperty.Add(Vis.Attr.AttributeName, Vis.Attr.GetReadable(i), aoAlways);
+    finally
+      FreeAndNil(Vis);
     end;
-    fProperty.Add(Vis.Attr.AttributeName, Vis.Attr.GetReadable(0));
-    for i := 1 to Vis.Attr.Count - 1 do
-      fProperty.Add(Vis.Attr.AttributeName, Vis.Attr.GetReadable(i), aoAlways);
-  finally
-    FreeAndNil(vis);
+  except
+    on E: Exception do
+      MessageDlg('Property Attributes', E.Message, mtWarning, mbOKCancel, 0);
   end;
 end;
 

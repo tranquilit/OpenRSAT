@@ -69,7 +69,6 @@ type
   private
     fLdapClient: TLdapClient;
     fData: TLdapAttribute;
-    fAttributeName: RawUtf8;
     fAttr: TLdapAttribute;
     fRSAT: TRSAT;
 
@@ -82,7 +81,7 @@ type
     procedure GetAttrSingleTime;
     procedure GetAttrMultiTime;
   public
-    constructor Create(TheOwner: TComponent; Data: TLdapAttribute; AttributeName: RawUtf8); reintroduce;
+    constructor Create(TheOwner: TComponent; AAttribute: TLdapAttribute); reintroduce;
     destructor Destroy; override;
 
     property Attr: TLdapAttribute read GetAttr;
@@ -201,10 +200,6 @@ end;
 
 procedure TVisAttributeEditor.FormShow(Sender: TObject);
 var
-  Attributes: TLdapResult;
-  attributeSyntax, oMSyntax, oMObjectClass: RawUtf8;
-  isSingleValue: Boolean;
-  syntax: TLdapSyntax;
   AttributeSchema: TLdapAttributeSchema;
 begin
   PageControl1.ShowTabs := False;
@@ -213,7 +208,7 @@ begin
     if not fRSAT.LdapSchema.LoadAttributes then
       Exit;
 
-  if not fRSAT.LdapSchema.TryGetAttribute(fAttributeName, AttributeSchema) then
+  if not fRSAT.LdapSchema.TryGetAttribute(fData.AttributeName, AttributeSchema) then
     Exit;
 
   case AttributeSchema.Syntax of
@@ -226,11 +221,11 @@ begin
     lsStringPrintable,
     lsStringSid,
     lsStringTeletex,
-    lsStringUnicode: EditString(isSingleValue);
+    lsStringUnicode: EditString(AttributeSchema.IsSingleValued = lsbTrue);
     lsStringUTCTime,
-    lsStringGenerelizedTime: EditTime(isSingleValue);
+    lsStringGenerelizedTime: EditTime(AttributeSchema.IsSingleValued = lsbTrue);
     else
-      EditString(isSingleValue);
+      EditString(AttributeSchema.IsSingleValued = lsbTrue);
   end;
 
   UnifyButtonsWidth([BitBtn_OK, BitBtn_Cancel]);
@@ -279,7 +274,7 @@ var
   CustomGetAttr: Array of Procedure of Object;
 begin
   if not Assigned(fAttr) then
-    fAttr := TLdapAttribute.Create(fAttributeName, AttributeNameType(fAttributeName));
+    fAttr := TLdapAttribute.Create(fData.AttributeName, AttributeNameType(fData.AttributeName));
   fAttr.Clear;
 
   SetLength(CustomGetAttr, PageControl1.PageCount);
@@ -323,21 +318,20 @@ begin
 end;
 
 constructor TVisAttributeEditor.Create(TheOwner: TComponent;
-  Data: TLdapAttribute; AttributeName: RawUtf8);
+  AAttribute: TLdapAttribute);
 begin
   inherited Create(TheOwner);
 
-  fAttributeName := AttributeName;
-  if Assigned(Data) then
-    fData := TLdapAttribute(Data.Clone)
-  else
-    fData := TLdapAttribute.Create(fAttributeName, atUndefined);
+  fData := nil;
+  if Assigned(AAttribute) then
+    fData := TLdapAttribute(AAttribute.Clone);
 end;
 
 destructor TVisAttributeEditor.Destroy;
 begin
   FreeAndNil(fData);
   FreeAndNil(fAttr);
+
   inherited Destroy;
 end;
 
