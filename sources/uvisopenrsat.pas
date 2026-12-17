@@ -523,7 +523,7 @@ begin
   try
     Lang := fRSAT.RsatOption.Lang;
     if Lang = '' then
-      Lang := GetLanguageID.CountryCode;
+      Lang := GetLanguageID.LanguageID;
     SetLanguage(Lang);
   except
     on E: EResNotFound do

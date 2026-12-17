@@ -233,6 +233,8 @@ constructor TVisSearch.Create(Context: IOpenRSATUIContext;
 begin
   inherited Create(Context.ComponentOwner);
 
+  AlignLabelWidths([Label_SearchScope, Label_PageSize, Label_PageCount]);
+
   fIContext := Context;
 
   fModule := AModule;

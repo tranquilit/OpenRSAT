@@ -144,19 +144,20 @@ object VisViewKeyTab: TVisViewKeyTab
         Height = 25
         Top = 8
         Width = 300
-        Align = alLeft
+        Align = alClient
         BorderSpacing.Around = 8
         Enabled = False
         ReadOnly = True
         TabOrder = 0
       end
       object BitBtn3: TBitBtn
+        AutoSize = True
         Left = 424
         Height = 25
         Top = 8
         Width = 100
         Action = Action_LoadFromFile
-        Align = alLeft
+        Align = alRight
         BorderSpacing.Around = 8
         TabOrder = 1
       end
@@ -188,19 +189,20 @@ object VisViewKeyTab: TVisViewKeyTab
         Height = 25
         Top = 8
         Width = 300
-        Align = alLeft
+        Align = alClient
         BorderSpacing.Around = 8
         Enabled = False
         ReadOnly = True
         TabOrder = 0
       end
       object BitBtn4: TBitBtn
+        AutoSize = True
         Left = 424
         Height = 25
         Top = 8
         Width = 100
         Action = Action_SelectFolder
-        Align = alLeft
+        Align = alRight
         BorderSpacing.Around = 8
         Default = True
         TabOrder = 1

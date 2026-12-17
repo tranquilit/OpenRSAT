@@ -249,8 +249,14 @@ object FrmPropertyGeneralServer: TFrmPropertyGeneralServer
       WordWrap = True
     end
     object ListBox_TransportsAvailable: TListBox
+      Anchors = [akTop, akLeft, akRight]
       AnchorSideLeft.Control = Panel3
-      AnchorSideTop.Control = ListBox_Transports
+      AnchorSideRight.Control = Panel4
+      AnchorSideRight.Side = asrTop
+      AnchorSideTop.Control = Label_TransportsAvailable
+      AnchorSideTop.Side = asrBottom
+      BorderSpacing.Top = 8
+      BorderSpacing.Right = 8
       Left = 8
       Height = 100
       Top = 61
@@ -261,16 +267,19 @@ object FrmPropertyGeneralServer: TFrmPropertyGeneralServer
       OnSelectionChange = ListBox_TransportsAvailableSelectionChange
     end
     object ListBox_Transports: TListBox
+      AnchorSideLeft.Control = Panel4
+      AnchorSideLeft.Side = asrBottom
       AnchorSideTop.Control = Label_Transports
       AnchorSideTop.Side = asrBottom
       AnchorSideRight.Control = Panel3
       AnchorSideRight.Side = asrBottom
       AnchorSideBottom.Control = Panel3
+      BorderSpacing.Left = 8
       Left = 230
       Height = 100
       Top = 61
       Width = 150
-      Anchors = [akTop, akRight]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Top = 8
       BorderSpacing.Right = 8
       BorderSpacing.Bottom = 8
@@ -279,19 +288,15 @@ object FrmPropertyGeneralServer: TFrmPropertyGeneralServer
       OnSelectionChange = ListBox_TransportsSelectionChange
     end
     object Panel4: TPanel
-      AnchorSideLeft.Control = ListBox_TransportsAvailable
-      AnchorSideLeft.Side = asrBottom
+      AnchorSideLeft.Control = Panel3
+      AnchorSideLeft.Side = asrCenter
       AnchorSideTop.Control = ListBox_TransportsAvailable
       AnchorSideTop.Side = asrCenter
-      AnchorSideRight.Control = ListBox_Transports
       Left = 166
       Height = 50
       Top = 86
       Width = 56
-      Anchors = [akTop, akLeft, akRight]
       AutoSize = True
-      BorderSpacing.Left = 8
-      BorderSpacing.Right = 8
       BevelOuter = bvNone
       ClientHeight = 50
       ClientWidth = 56
@@ -299,13 +304,10 @@ object FrmPropertyGeneralServer: TFrmPropertyGeneralServer
       object Button_Add: TButton
         AnchorSideLeft.Control = Panel4
         AnchorSideTop.Control = Panel4
-        AnchorSideRight.Control = Panel4
-        AnchorSideRight.Side = asrBottom
         Left = 0
         Height = 25
         Top = 0
         Width = 56
-        Anchors = [akTop, akLeft, akRight]
         AutoSize = True
         Caption = 'Add >>'
         TabOrder = 0
@@ -315,13 +317,10 @@ object FrmPropertyGeneralServer: TFrmPropertyGeneralServer
         AnchorSideLeft.Control = Panel4
         AnchorSideTop.Control = Button_Add
         AnchorSideTop.Side = asrBottom
-        AnchorSideRight.Control = Panel4
-        AnchorSideRight.Side = asrBottom
         Left = 0
         Height = 25
         Top = 25
         Width = 56
-        Anchors = [akTop, akLeft, akRight]
         AutoSize = True
         Caption = '<< Remove'
         TabOrder = 1

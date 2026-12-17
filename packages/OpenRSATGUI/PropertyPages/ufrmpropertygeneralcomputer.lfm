@@ -86,15 +86,12 @@ object FrmPropertyGeneralComputer: TFrmPropertyGeneralComputer
       AnchorSideLeft.Control = Panel_Top
       AnchorSideTop.Control = Edit_SamaccountName
       AnchorSideTop.Side = asrCenter
-      AnchorSideRight.Control = Edit_SamaccountName
       Left = 0
       Height = 30
       Top = 4
       Width = 155
-      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Right = 8
       Caption = 'Computer name (pre-Windows 2000):'
-      WordWrap = True
     end
     object Label_DNSHostName: TLabel
       AnchorSideLeft.Control = Panel_Top
@@ -137,7 +134,8 @@ object FrmPropertyGeneralComputer: TFrmPropertyGeneralComputer
       Caption = 'Description:'
     end
     object Edit_SamaccountName: TEdit
-      AnchorSideLeft.Side = asrCenter
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideLeft.Control = Label_SamaccountName
       AnchorSideTop.Control = Panel_Top
       AnchorSideRight.Control = Panel_Top
       AnchorSideRight.Side = asrBottom
@@ -146,11 +144,9 @@ object FrmPropertyGeneralComputer: TFrmPropertyGeneralComputer
       Hint = 'The logon name used to support clients and servers running earlier versions of the operating system'#13#10'Such as Windows NT 4.0, Windows 95, Windows 98, and LAN Manager'
       Top = 8
       Width = 280
-      Anchors = [akTop, akRight]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Left = 8
       BorderSpacing.Top = 8
-      Constraints.MaxWidth = 280
-      Constraints.MinWidth = 280
       MaxLength = 20
       ParentShowHint = False
       ShowHint = True
@@ -159,6 +155,7 @@ object FrmPropertyGeneralComputer: TFrmPropertyGeneralComputer
     end
     object Edit_DNSHostName: TEdit
       AnchorSideLeft.Side = asrBottom
+      AnchorSideLeft.Control = Label_DNSHostName
       AnchorSideTop.Control = Edit_SamaccountName
       AnchorSideTop.Side = asrBottom
       AnchorSideRight.Control = Edit_SamaccountName
@@ -168,11 +165,9 @@ object FrmPropertyGeneralComputer: TFrmPropertyGeneralComputer
       Hint = 'Name of computer as registered in DNS.'
       Top = 39
       Width = 280
-      Anchors = [akTop, akRight]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Left = 8
       BorderSpacing.Top = 8
-      Constraints.MaxWidth = 280
-      Constraints.MinWidth = 280
       ParentShowHint = False
       ReadOnly = True
       ShowHint = True
@@ -180,6 +175,7 @@ object FrmPropertyGeneralComputer: TFrmPropertyGeneralComputer
     end
     object Edit_dcType: TEdit
       AnchorSideLeft.Side = asrBottom
+      AnchorSideLeft.Control = Label_dcType
       AnchorSideTop.Control = Edit_DNSHostName
       AnchorSideTop.Side = asrBottom
       AnchorSideRight.Control = Edit_DNSHostName
@@ -188,16 +184,15 @@ object FrmPropertyGeneralComputer: TFrmPropertyGeneralComputer
       Height = 23
       Top = 70
       Width = 280
-      Anchors = [akTop, akRight]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Left = 8
       BorderSpacing.Top = 8
-      Constraints.MaxWidth = 280
-      Constraints.MinWidth = 280
       ReadOnly = True
       TabOrder = 2
     end
     object Edit_Site: TEdit
       AnchorSideLeft.Side = asrBottom
+      AnchorSideLeft.Control = Label_Site
       AnchorSideTop.Control = Edit_dcType
       AnchorSideTop.Side = asrBottom
       AnchorSideRight.Control = Panel_Top
@@ -206,16 +201,15 @@ object FrmPropertyGeneralComputer: TFrmPropertyGeneralComputer
       Height = 23
       Top = 101
       Width = 280
-      Anchors = [akTop, akRight]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Left = 8
       BorderSpacing.Top = 8
-      Constraints.MaxWidth = 280
-      Constraints.MinWidth = 280
       ReadOnly = True
       TabOrder = 3
     end
     object Edit_Description: TEdit
       AnchorSideLeft.Side = asrBottom
+      AnchorSideLeft.Control = Label_Description
       AnchorSideTop.Control = Edit_Site
       AnchorSideTop.Side = asrBottom
       AnchorSideRight.Control = Panel_Top
@@ -224,11 +218,9 @@ object FrmPropertyGeneralComputer: TFrmPropertyGeneralComputer
       Height = 23
       Top = 132
       Width = 280
-      Anchors = [akTop, akRight]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Left = 8
       BorderSpacing.Top = 8
-      Constraints.MaxWidth = 280
-      Constraints.MinWidth = 280
       MaxLength = 1024
       TabOrder = 4
       OnChange = Edit_DescriptionChange

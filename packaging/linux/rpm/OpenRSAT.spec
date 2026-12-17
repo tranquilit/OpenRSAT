@@ -16,6 +16,7 @@ Source3:        OpenRSAT.en.po
 Source4:        OpenRSAT.fr.po
 Source5:        OpenRSAT.pl.po
 Source6:        OpenRSAT.el.po
+Source7:        OpenRSAT.de.po
 
 Requires:	bash, gtk2
 
@@ -27,25 +28,26 @@ rm -rf %{buildroot}
 set -ex
 mkdir -p %{buildroot}/opt/openrsat
 mkdir -p %{buildroot}/usr/share/applications
-mkdir -p %{buildroot}/usr/share/locale/{en,fr,pl,el}
 mkdir -p %{buildroot}/usr/bin
 
 install -Dpm0755 %{SOURCE0} %{buildroot}/opt/openrsat/OpenRSAT
 install -Dpm0755 %{SOURCE1} %{buildroot}/opt/openrsat/OpenRSAT.png
 install -Dpm0755 %{SOURCE2} %{buildroot}/usr/share/applications/OpenRSAT.desktop
-install -Dpm0755 %{SOURCE3} %{buildroot}/usr/share/locale/en/OpenRSAT.po
-install -Dpm0755 %{SOURCE4} %{buildroot}/usr/share/locale/fr/OpenRSAT.po
-install -Dpm0755 %{SOURCE5} %{buildroot}/usr/share/locale/pl/OpenRSAT.po
-install -Dpm0755 %{SOURCE6} %{buildroot}/usr/share/locale/el/OpenRSAT.po
+install -Dpm0644 %{SOURCE3} %{buildroot}/usr/share/locale/en/LC_MESSAGES/OpenRSAT.po
+install -Dpm0644 %{SOURCE4} %{buildroot}/usr/share/locale/fr/LC_MESSAGES/OpenRSAT.po
+install -Dpm0644 %{SOURCE5} %{buildroot}/usr/share/locale/pl/LC_MESSAGES/OpenRSAT.po
+install -Dpm0644 %{SOURCE6} %{buildroot}/usr/share/locale/el/LC_MESSAGES/OpenRSAT.po
+install -Dpm0644 %{SOURCE7} %{buildroot}/usr/share/locale/de/LC_MESSAGES/OpenRSAT.po
 
 %files
 /opt/openrsat/OpenRSAT
 /opt/openrsat/OpenRSAT.png
 /usr/share/applications/OpenRSAT.desktop
-/usr/share/locale/en/OpenRSAT.po
-/usr/share/locale/fr/OpenRSAT.po
-/usr/share/locale/pl/OpenRSAT.po
-/usr/share/locale/el/OpenRSAT.po
+/usr/share/locale/en/LC_MESSAGES/OpenRSAT.po
+/usr/share/locale/fr/LC_MESSAGES/OpenRSAT.po
+/usr/share/locale/pl/LC_MESSAGES/OpenRSAT.po
+/usr/share/locale/el/LC_MESSAGES/OpenRSAT.po
+/usr/share/locale/de/LC_MESSAGES/OpenRSAT.po
 
 %post
 rm -rf /usr/bin/OpenRSAT

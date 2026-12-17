@@ -196,13 +196,11 @@ object FrmPropertyGeneralNTDSDSA: TFrmPropertyGeneralNTDSDSA
       AnchorSideTop.Side = asrBottom
       AnchorSideRight.Control = Panel2
       AnchorSideRight.Side = asrBottom
-      AnchorSideBottom.Control = Panel2
-      AnchorSideBottom.Side = asrBottom
       Left = 8
       Height = 45
       Top = 116
       Width = 288
-      Anchors = [akTop, akLeft, akRight, akBottom]
+      Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Left = 8
       BorderSpacing.Top = 8
       BorderSpacing.Right = 8

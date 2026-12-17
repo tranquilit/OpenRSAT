@@ -61,6 +61,8 @@ type
   end;
 
 implementation
+uses
+  ucommonui;
 
 {$R *.lfm}
 
@@ -143,6 +145,9 @@ end;
 constructor TFrmPropertyGeneralOU.Create(TheOwner: TComponent);
 begin
   inherited Create(TheOwner);
+
+  AlignLabelWidths([Label_Description, Label_Street, Label_City,
+    Label_State, Label_ZIP, Label_Country]);
 
   fLog := TOpenRSATLog;
   if Assigned(fLog) then

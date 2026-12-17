@@ -120,6 +120,8 @@ type
 
 implementation
 uses
+  Math,
+  ucommonui,
   mormot.core.log,
   mormot.core.text,
   mormot.net.dns,
@@ -343,6 +345,7 @@ end;
 procedure TVisProfileConfiguration.FormShow(Sender: TObject);
 var
   DigestAlgo: TDigestAlgo;
+  ButtonRowWidth, ButtonRowHeight: Integer;
 begin
   ComboBox_Algorithm.Items.BeginUpdate;
   try
@@ -354,6 +357,10 @@ begin
   end;
   UpdateAuthMethodsPanel;
   SettingsToGUI(Settings);
+  ButtonRowWidth := 0;
+  ButtonRowHeight := 0;
+  Panel5.GetPreferredSize(ButtonRowWidth, ButtonRowHeight);
+  Constraints.MinWidth := Max(Constraints.MinWidth, Width - Panel5.Width + ButtonRowWidth);
 end;
 
 procedure TVisProfileConfiguration.OKButtonClick(Sender: TObject);
@@ -506,6 +513,10 @@ constructor TVisProfileConfiguration.Create(TheOwner: TComponent;
   ASettings: TMLdapClientSettings);
 begin
   inherited Create(TheOwner);
+
+  AlignLabelWidths([Label_Domain, Label_DomainController, Label_TLS, Label_Timeout]);
+  AlignLabelWidths([Label_ChannelBinding, Label_CurrentUsername]);
+  AlignLabelWidths([Label_Username, Label_Password]);
 
   fSettings := ASettings;
 

@@ -191,6 +191,7 @@ object FrmPropertyLAPS: TFrmPropertyLAPS
         Align = alTop
         BorderSpacing.Around = 8
         Caption = 'Encrypted password data: (cannot be unencrypted, gkdi not implemented)'
+        WordWrap = True
       end
       object Label_v2_EncryptedLocalAdminAccountName: TLabel
         Left = 8

@@ -32,34 +32,44 @@ object FrmPropertyAccount: TFrmPropertyAccount
       Width = 96
       Caption = 'User logon name :'
     end
-    object Edit_Name: TEdit
+    object Panel_LogonNameFields: TPanel
       AnchorSideLeft.Control = Panel_LogonName
-      AnchorSideTop.Control = Label_UserLogonName
-      AnchorSideTop.Side = asrBottom
-      Left = 0
-      Height = 23
-      Hint = 'This attribute contains the UPN for a user based on the Internet standard RFC 822'#13#10'(name@domain.lan)'
-      Top = 15
-      Width = 208
-      TabOrder = 0
-      OnChange = Edit_NameChange
-    end
-    object ComboBox_Domain: TComboBox
-      AnchorSideLeft.Side = asrCenter
       AnchorSideTop.Control = Label_UserLogonName
       AnchorSideTop.Side = asrBottom
       AnchorSideRight.Control = Panel_LogonName
       AnchorSideRight.Side = asrBottom
-      Left = 227
+      Left = 0
       Height = 23
       Top = 15
-      Width = 208
-      Anchors = [akTop, akRight]
-      BorderSpacing.Left = 8
-      ItemHeight = 15
-      Style = csDropDownList
-      TabOrder = 1
-      OnChange = ComboBox_DomainChange
+      Width = 435
+      Anchors = [akTop, akLeft, akRight]
+      AutoSize = True
+      BevelOuter = bvNone
+      ChildSizing.HorizontalSpacing = 8
+      ChildSizing.EnlargeHorizontal = crsSameSize
+      ChildSizing.ShrinkHorizontal = crsSameSize
+      ChildSizing.Layout = cclLeftToRightThenTopToBottom
+      ChildSizing.ControlsPerLine = 2
+      TabOrder = 0
+      object Edit_Name: TEdit
+        Left = 0
+        Height = 23
+        Hint = 'This attribute contains the UPN for a user based on the Internet standard RFC 822'#13#10'(name@domain.lan)'
+        Top = 0
+        Width = 208
+        TabOrder = 0
+        OnChange = Edit_NameChange
+      end
+      object ComboBox_Domain: TComboBox
+        Left = 216
+        Height = 23
+        Top = 0
+        Width = 208
+        ItemHeight = 15
+        Style = csDropDownList
+        TabOrder = 1
+        OnChange = ComboBox_DomainChange
+      end
     end
   end
   object Panel_SAMAccountName: TPanel
@@ -85,31 +95,43 @@ object FrmPropertyAccount: TFrmPropertyAccount
       Width = 205
       Caption = 'User logon name (pre-Windows 2000) :'
     end
-    object Edit_SAMDomain: TEdit
+    object Panel_SAMAccountNameFields: TPanel
       AnchorSideLeft.Control = Panel_SAMAccountName
-      AnchorSideTop.Control = Label_UserSAMAccountName
-      AnchorSideTop.Side = asrBottom
-      Left = 0
-      Height = 23
-      Top = 15
-      Width = 208
-      ReadOnly = True
-      TabOrder = 0
-    end
-    object Edit_SAMAccountName: TEdit
       AnchorSideTop.Control = Label_UserSAMAccountName
       AnchorSideTop.Side = asrBottom
       AnchorSideRight.Control = Panel_SAMAccountName
       AnchorSideRight.Side = asrBottom
-      Left = 227
+      Left = 0
       Height = 23
-      Hint = 'The logon name used to support clients and servers running earlier versions of the operating system'#13#10'Such as Windows NT 4.0, Windows 95, Windows 98, and LAN Manager'
       Top = 15
-      Width = 208
-      Anchors = [akTop, akRight]
-      MaxLength = 20
-      TabOrder = 1
-      OnChange = Edit_SAMAccountNameChange
+      Width = 435
+      Anchors = [akTop, akLeft, akRight]
+      AutoSize = True
+      BevelOuter = bvNone
+      ChildSizing.HorizontalSpacing = 8
+      ChildSizing.EnlargeHorizontal = crsSameSize
+      ChildSizing.ShrinkHorizontal = crsSameSize
+      ChildSizing.Layout = cclLeftToRightThenTopToBottom
+      ChildSizing.ControlsPerLine = 2
+      TabOrder = 0
+      object Edit_SAMDomain: TEdit
+        Left = 0
+        Height = 23
+        Top = 0
+        Width = 208
+        ReadOnly = True
+        TabOrder = 0
+      end
+      object Edit_SAMAccountName: TEdit
+        Left = 216
+        Height = 23
+        Hint = 'The logon name used to support clients and servers running earlier versions of the operating system'#13#10'Such as Windows NT 4.0, Windows 95, Windows 98, and LAN Manager'
+        Top = 0
+        Width = 208
+        MaxLength = 20
+        TabOrder = 1
+        OnChange = Edit_SAMAccountNameChange
+      end
     end
   end
   object Panel_LogonTime: TPanel
