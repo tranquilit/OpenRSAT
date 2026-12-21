@@ -31,6 +31,7 @@ type
     Action_AdvAdd: TAction;
     Action_AdvDel: TAction;
     Action_Properties: TAction;
+    Action_ResetPassword: TAction;
     Action_SearchFrom: TAction;
     Action_SearchNew: TAction;
     Action_ShowInView: TAction;
@@ -48,6 +49,7 @@ type
     Label_PageCount: TLabel;
     Memo_ExpFilter: TMemo;
     MenuItem_Properties: TMenuItem;
+    MenuItem_ResetPassword: TMenuItem;
     MenuItem_SearchFrom: TMenuItem;
     MenuItem_SearchNew: TMenuItem;
     MenuItem_ShowInView: TMenuItem;
@@ -85,6 +87,8 @@ type
     procedure Action_ChangeDNExecute(Sender: TObject);
     procedure Action_PropertiesExecute(Sender: TObject);
     procedure Action_PropertiesUpdate(Sender: TObject);
+    procedure Action_ResetPasswordExecute(Sender: TObject);
+    procedure Action_ResetPasswordUpdate(Sender: TObject);
     procedure Action_SearchExecute(Sender: TObject);
     procedure Action_SearchFromExecute(Sender: TObject);
     procedure Action_SearchFromUpdate(Sender: TObject);
@@ -346,6 +350,24 @@ end;
 procedure TVisSearch.Action_PropertiesUpdate(Sender: TObject);
 begin
   Action_Properties.Enabled := TisGrid_Result.Enabled and TisGrid_Result.Focused and Assigned(TisGrid_Result.FocusedNode);
+end;
+
+procedure TVisSearch.Action_ResetPasswordExecute(Sender: TObject);
+begin
+  if not Assigned(TisGrid_Result.FocusedRow) then
+    Exit;
+  fModule.ResetPassword(TisGrid_Result.FocusedRow^.U['distinguishedName']);
+end;
+
+procedure TVisSearch.Action_ResetPasswordUpdate(Sender: TObject);
+var
+  ObjectClass: RawUtf8;
+begin
+  ObjectClass := '';
+  if TisGrid_Result.Enabled and Assigned(TisGrid_Result.FocusedRow) and
+     TisGrid_Result.FocusedRow^.Exists('distinguishedName') then
+    ObjectClass := TisGrid_Result.FocusedRow^.U['objectClass'];
+  Action_ResetPassword.Enabled := (ObjectClass = 'user') or (ObjectClass = 'inetOrgPerson') or (ObjectClass = 'computer');
 end;
 
 procedure TVisSearch.Action_SearchExecute(Sender: TObject);

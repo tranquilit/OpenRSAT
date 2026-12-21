@@ -18,6 +18,7 @@ uses
 type
 
   TResetPasswordCallback = function(const LockerAccount: Boolean; out ANewPassword: RawUtf8; out AUserMustChangePassword: Boolean; out AUnlockAccount: Boolean): Boolean of object;
+  TResetPasswordConfirm = function(Sender: TObject): Boolean of object;
 
   { TModuleADUC }
 
@@ -31,7 +32,7 @@ type
 
     property ADUCOption: TModuleADUCOption read GetADUCOption;
 
-    function ResetPassword(AResetPasswordCallback: TResetPasswordCallback; AObjectDN: RawUtf8; AComputerWarning, AOnUnlockedAccount, AOnPasswordChanged: TNotifyEvent): Boolean;
+    function ResetPassword(AResetPasswordCallback: TResetPasswordCallback; AObjectDN: RawUtf8; AComputerWarning: TResetPasswordConfirm; AOnUnlockedAccount, AOnPasswordChanged: TNotifyEvent): Boolean;
   end;
 
 implementation
@@ -65,17 +66,17 @@ end;
 
 function TModuleADUC.ResetPassword(
   AResetPasswordCallback: TResetPasswordCallback; AObjectDN: RawUtf8;
-  AComputerWarning, AOnUnlockedAccount, AOnPasswordChanged: TNotifyEvent
-  ): Boolean;
+  AComputerWarning: TResetPasswordConfirm; AOnUnlockedAccount,
+  AOnPasswordChanged: TNotifyEvent): Boolean;
 var
-  NewPassword: RawUtf8;
+  NewPassword, LockoutTime: RawUtf8;
   UserMustChangePassword, UnlockAccount: Boolean;
-  Attribute, ObjectClassAttr, UserAccountControlAttr: TLdapAttribute;
+  Attribute, ObjectClassAttr: TLdapAttribute;
   UserData: TLdapResult;
-  UserAccountControls: TUserAccountControls;
 begin
+  result := False;
 
-  UserData := RSAT.LdapClient.SearchObject(AObjectDN, '', ['userAccountControl', 'objectClass']);
+  UserData := RSAT.LdapClient.SearchObject(AObjectDN, '', ['lockoutTime', 'objectClass']);
   if not Assigned(UserData) then
   begin
     if Assigned(fLog) then
@@ -94,28 +95,20 @@ begin
   if Assigned(fLog) then
     fLog.Add.Log(sllInfo, 'Reset password on %.', [ObjectClassAttr.GetReadable(Pred(ObjectClassAttr.Count))], Self);
 
-  if Assigned(AComputerWarning) then
-    AComputerWarning(ObjectClassAttr);
-
-  UserAccountControlAttr := UserData.Attributes.Find('userAccountControl');
-  if not Assigned(UserAccountControlAttr) then
-  begin
-    if Assigned(fLog) then
-      fLog.Add.Log(sllError, 'Cannot retrieve userAccountControl about "%".', [AObjectDN], Self);
+  if Assigned(AComputerWarning) and not AComputerWarning(ObjectClassAttr) then
     Exit;
-  end;
 
-  UserAccountControls := UserAccountControlsFromText(UserAccountControlAttr.GetRaw());
+  // userAccountControl never holds the lockout flag in AD: lockoutTime does
+  LockoutTime := UserData.Attributes.Find('lockoutTime').GetRaw();
 
-  result := AResetPasswordCallback((uacLockedOut in UserAccountControls), NewPassword, UserMustChangePassword, UnlockAccount);
+  if not AResetPasswordCallback((LockoutTime <> '') and (LockoutTime <> '0'), NewPassword, UserMustChangePassword, UnlockAccount) then
+    Exit;
 
-  // modify userAccountControl
   if UnlockAccount then
   begin
-    Attribute := TLdapAttribute.Create('userAccountControl', atUserAccountControl);
+    Attribute := TLdapAttribute.Create('lockoutTime', atUndefined);
     try
-      Include(UserAccountControls, uacLockedOut);
-      Attribute.Add(IntToStr(UserAccountControlsValue(UserAccountControls)));
+      Attribute.Add('0');
       if not RSAT.LdapClient.Modify(AObjectDN, lmoReplace, Attribute) then
       begin
         if Assigned(fLog) then
@@ -157,6 +150,7 @@ begin
       FreeAndNil(Attribute);
     end;
   end;
+  result := True;
 end;
 
 end.
