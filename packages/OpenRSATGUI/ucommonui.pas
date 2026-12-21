@@ -28,7 +28,6 @@ procedure BuildNewMenuItem(var NewMenuItem: TMenuItem; ObjectClass: RawUtf8);
 
 implementation
 uses
-  Graphics, LCLIntf, LCLType, Math,
   mormot.core.variants;
 
 procedure SearchInGrid(const Timer: TTimer;
@@ -107,30 +106,67 @@ begin
   end;
 end;
 
-procedure AlignLabelWidths(const Labels: array of TLabel);
-var
-  LabelControl: TLabel;
-  DC: HDC;
-  ColumnWidth: Integer;
-  Canvas: TCanvas;
-begin
-  ColumnWidth := 0;
-  DC := GetDC(0);
-  Canvas := TCanvas.Create;
-  try
-    Canvas.Handle := DC;
-    for LabelControl in Labels do
-    begin
-      Canvas.Font.Assign(LabelControl.Font);
-      ColumnWidth := Max(ColumnWidth, Canvas.TextWidth(LabelControl.Caption));
-    end;
-  finally
-    Canvas.Free;
-    ReleaseDC(0, DC);
+type
+  TLabelColumn = class(TComponent)
+  private
+    FLabels: array of TLabel;
+    procedure LabelResized(Sender: TObject);
+  protected
+    procedure Notification(AComponent: TComponent; Operation: TOperation); override;
   end;
 
+procedure TLabelColumn.Notification(AComponent: TComponent; Operation: TOperation);
+var
+  i: Integer;
+begin
+  inherited Notification(AComponent, Operation);
+  if Operation = opRemove then
+    for i := High(FLabels) downto 0 do
+      if FLabels[i] = AComponent then
+        Delete(FLabels, i, 1);
+end;
+
+procedure SetLabelMinWidth(const Labels: array of TLabel; ColumnWidth: Integer);
+var
+  LabelControl: TLabel;
+begin
   for LabelControl in Labels do
-    LabelControl.Constraints.MinWidth := ColumnWidth;
+    if LabelControl.Constraints.MinWidth < ColumnWidth then
+      LabelControl.Constraints.MinWidth := ColumnWidth;
+end;
+
+procedure TLabelColumn.LabelResized(Sender: TObject);
+begin
+  TLabel(Sender).RemoveHandlerOnResize(@LabelResized);
+  SetLabelMinWidth(FLabels, TLabel(Sender).Width);
+end;
+
+procedure AlignLabelWidths(const Labels: array of TLabel);
+var
+  Column: TLabelColumn;
+  LabelControl: TLabel;
+  ColumnWidth, i: Integer;
+begin
+  Column := nil;
+  ColumnWidth := 0;
+  for LabelControl in Labels do
+  begin
+    // In constructors and hidden tabs, wait for the first autosized width.
+    if LabelControl.AutoSize and Assigned(LabelControl.Owner) and LabelControl.AutoSizeDelayed then
+    begin
+      if not Assigned(Column) then
+      begin
+        Column := TLabelColumn.Create(LabelControl.Owner);
+        SetLength(Column.FLabels, Length(Labels));
+        for i := 0 to High(Labels) do
+          Column.FLabels[i] := Labels[i];
+      end;
+      LabelControl.AddHandlerOnResize(@Column.LabelResized);
+    end
+    else if ColumnWidth < LabelControl.Width then
+      ColumnWidth := LabelControl.Width;
+  end;
+  SetLabelMinWidth(Labels, ColumnWidth);
 end;
 
 type
