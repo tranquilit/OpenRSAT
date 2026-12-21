@@ -80,6 +80,7 @@ type
     Action_NewAll: TAction;
     Action_Delete: TAction;
     Action_Property: TAction;
+    Action_Rename: TAction;
     Action_NewSubnet: TAction;
     Action_NewSite: TAction;
     Action_Previous: TAction;
@@ -116,6 +117,7 @@ type
     MenuItem_New: TMenuItem;
     MenuItem_Refresh: TMenuItem;
     MenuItem_Property: TMenuItem;
+    MenuItem_Rename: TMenuItem;
     Panel1: TPanel;
     Panel2: TPanel;
     Panel3: TPanel;
@@ -149,6 +151,8 @@ type
     procedure Action_NewAllUpdate(Sender: TObject);
     procedure Action_DeleteExecute(Sender: TObject);
     procedure Action_DeleteUpdate(Sender: TObject);
+    procedure Action_RenameExecute(Sender: TObject);
+    procedure Action_RenameUpdate(Sender: TObject);
     procedure Action_NewComputerExecute(Sender: TObject);
     procedure Action_NewComputerUpdate(Sender: TObject);
     procedure Action_NewContactExecute(Sender: TObject);
@@ -733,6 +737,56 @@ begin
     Allowed := Assigned(TreeView1.selected) and TypeIsAllowed((TreeView1.Selected as TADSSTreeNode).ObjectType);
   end;
   Action_Delete.Enabled := Allowed;
+end;
+
+procedure TFrmModuleSitesAndServices.Action_RenameExecute(Sender: TObject);
+var
+  DistinguishedName, NewName: RawUtf8;
+  Pairs: TNameValueDNs;
+  RenameInTree: Boolean;
+  ParentNode: TADSSTreeNode;
+begin
+  RenameInTree := not TisGrid1.Focused;
+  DistinguishedName := GetFocusedObject();
+  if not ParseDN(DistinguishedName, Pairs, True) or (Length(Pairs) = 0) then
+    Exit;
+
+  NewName := Trim(Dialogs.InputBox(rsRename, '', Pairs[0].Value));
+  if (NewName = '') or (NewName = Pairs[0].Value) then
+    Exit;
+
+  if not LdapClient.RenameLdapEntry(DistinguishedName, FormatUtf8('%=%', [Pairs[0].Name, LdapEscapeCN(NewName)])) then
+    Exit;
+
+  // The selected tree node still holds the old DN: reload its parent instead
+  if RenameInTree and Assigned(TreeView1.Selected) and Assigned(TreeView1.Selected.Parent) then
+  begin
+    ParentNode := TreeView1.Selected.Parent as TADSSTreeNode;
+    TreeView1.Selected := ParentNode;
+    RefreshLdapNode(ParentNode);
+    if Assigned(ParentNode.FindNode(NewName)) then
+      TreeView1.Selected := ParentNode.FindNode(NewName)
+    else
+      UpdateGrid(ParentNode);
+  end
+  else
+    Action_RefreshExecute(nil);
+end;
+
+procedure TFrmModuleSitesAndServices.Action_RenameUpdate(Sender: TObject);
+var
+  Allowed: Boolean;
+begin
+  Allowed := Assigned(LdapClient) and LdapClient.Connected and
+    ((TisGrid1.Focused and (TisGrid1.SelectedCount = 1)) or
+     (TreeView1.Focused and Assigned(TreeView1.Selected)));
+  if Allowed then
+    case GetFocusedObjectClass of
+      'site', 'subnet', 'siteLink', 'siteLinkBridge', 'server': ;
+      else
+        Allowed := False;
+    end;
+  Action_Rename.Enabled := Allowed;
 end;
 
 procedure TFrmModuleSitesAndServices.Action_NewComputerExecute(Sender: TObject);
