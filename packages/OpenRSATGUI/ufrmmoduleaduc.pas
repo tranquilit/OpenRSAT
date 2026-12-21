@@ -382,7 +382,7 @@ type
     procedure LdapConnectEvent(Sender: TObject);
     procedure LdapCloseEvent(Sender: TObject);
 
-    procedure ResetPasswordComputerWarning(Sender: TObject);
+    function ResetPasswordComputerWarning(Sender: TObject): Boolean;
     procedure OnModifyEventAccountUnlock(Sender: TObject);
     procedure OnModifyEventPasswordChanged(Sender: TObject);
     procedure OnSearchEventFillGrid(Sender: TObject);
@@ -396,6 +396,7 @@ type
     destructor Destroy; override;
 
     procedure Focus(DistinguishedName: String);
+    procedure ResetPassword(const DistinguishedName: RawUtf8);
 
     procedure BeginUpdate;
     procedure EndUpdate;
@@ -1749,7 +1750,12 @@ begin
   if Assigned(fLog) then
     fLog.Add.Log(sllTrace, 'Reset password', [Action_TaskResetPassword.Caption], Self);
 
-  fModuleAduc.ResetPassword(@ResetPasswordCallback, GridADUC.FocusedRow^.U['objectName'], @ResetPasswordComputerWarning, @OnModifyEventAccountUnlock, @OnModifyEventPasswordChanged);
+  ResetPassword(GridADUC.FocusedRow^.U['objectName']);
+end;
+
+procedure TFrmModuleADUC.ResetPassword(const DistinguishedName: RawUtf8);
+begin
+  fModuleAduc.ResetPassword(@ResetPasswordCallback, DistinguishedName, @ResetPasswordComputerWarning, @OnModifyEventAccountUnlock, @OnModifyEventPasswordChanged);
 end;
 
 procedure TFrmModuleADUC.Action_TaskResetPasswordUpdate(Sender: TObject);
@@ -3278,10 +3284,11 @@ begin
   end;
 end;
 
-procedure TFrmModuleADUC.ResetPasswordComputerWarning(Sender: TObject);
+function TFrmModuleADUC.ResetPasswordComputerWarning(Sender: TObject): Boolean;
 var
   ObjectClassAttr: TLdapAttribute;
 begin
+  result := True;
   ObjectClassAttr := (Sender as TLdapAttribute);
   if (ObjectClassAttr.GetReadable(Pred(ObjectClassAttr.Count)) = 'computer') then
   begin
@@ -3289,7 +3296,7 @@ begin
     begin
       if Assigned(fLog) then
         fLog.Add.Log(sllInfo, 'User cancel', Self);
-      Exit;
+      result := False;
     end;
   end;
 end;

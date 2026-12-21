@@ -587,6 +587,11 @@ object VisSearch: TVisSearch
       OnExecute = Action_PropertiesExecute
       OnUpdate = Action_PropertiesUpdate
     end
+    object Action_ResetPassword: TAction
+      Caption = 'Reset Password'
+      OnExecute = Action_ResetPasswordExecute
+      OnUpdate = Action_ResetPasswordUpdate
+    end
     object Action_AdvAdd: TAction
       Category = 'Advanced'
       Caption = 'Add condition'
@@ -611,6 +616,9 @@ object VisSearch: TVisSearch
     end
     object MenuItem_ShowInView: TMenuItem
       Action = Action_ShowInView
+    end
+    object MenuItem_ResetPassword: TMenuItem
+      Action = Action_ResetPassword
     end
     object MenuItem_Properties: TMenuItem
       Action = Action_Properties
