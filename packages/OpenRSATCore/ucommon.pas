@@ -638,6 +638,9 @@ function PrepareDJoins(ALdapClient: TLdapClient; ADistinguishedNames: TRawUtf8Dy
 
 function PrepareNewUser(const GivenName, Surname, DisplayName, Initials, SamaccountName, UserPrincipalName: RawUtf8): TLdapAttributeList;
 function PrepareInetOrgPerson(const GivenName, Surname, DisplayName, Initials, SamaccountName, UserPrincipalName: RawUtf8): TLdapAttributeList;
+// Name search filter: (anr=Text*), or substring filters on the ANR attributes
+// when Text has a wildcard anywhere but at the end (aNR only supports a trailing one)
+function AnrFilter(const Text: RawUtf8): RawUtf8;
 procedure ChangePassword(Attributes: TLdapAttributeList; const Password: SpiUtf8);
 procedure MustChangePassword(Attributes: TLdapAttributeList; ChangePassword: Boolean);
 procedure ChangeUserAccountControl(Attributes: TLdapAttributeList; UAC: TUserAccountControl; aInclude: Boolean);
@@ -1378,6 +1381,39 @@ begin
     if not Assigned(result) then
       FreeAndNil(result);
   end;
+end;
+
+function AnrFilter(const Text: RawUtf8): RawUtf8;
+const
+  // https://learn.microsoft.com/windows/win32/adschema/attributes-anr
+  ANR_ATTRIBUTES: array[0..6] of RawUtf8 = ('name', 'displayName', 'givenName',
+    'sn', 'sAMAccountName', 'physicalDeliveryOfficeName', 'proxyAddresses');
+var
+  Value: RawUtf8;
+  i: Integer;
+begin
+  Value := LdapEscape(Text, {KeepWildChar=}true);
+  // "a**b" is not a valid substring filter
+  while PosEx('**', Value) > 0 do
+    Value := StringReplaceAll(Value, '**', '*');
+  if (Value = '') or (Value = '*') then
+  begin
+    result := '(name=*)';
+    exit;
+  end;
+  if PosExChar('*', Copy(Value, 1, Length(Value) - 1)) = 0 then
+  begin
+    if Value[Length(Value)] = '*' then
+      SetLength(Value, Length(Value) - 1);
+    result := FormatUtf8('(anr=%*)', [Value]);
+    exit;
+  end;
+  if Value[Length(Value)] <> '*' then
+    Value := Value + '*';
+  result := '(|';
+  for i := Low(ANR_ATTRIBUTES) to High(ANR_ATTRIBUTES) do
+    result := FormatUtf8('%(%=%)', [result, ANR_ATTRIBUTES[i], Value]);
+  result := result + ')';
 end;
 
 procedure ChangePassword(Attributes: TLdapAttributeList; const Password: SpiUtf8
