@@ -1498,7 +1498,7 @@ begin
   With TVisSearch.Create(fIContext, Self) do
   begin
     Edit_Path.Caption := NodeData.DistinguishedName;
-    ShowModal;
+    Show;
   end;
 end;
 
