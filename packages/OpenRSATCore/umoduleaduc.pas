@@ -98,7 +98,9 @@ begin
   if Assigned(AComputerWarning) and not AComputerWarning(ObjectClassAttr) then
     Exit;
 
-  // userAccountControl never holds the lockout flag in AD: lockoutTime does
+  // Since Windows Server 2003 the lockout bit is computed (msDS-User-Account-Control-Computed),
+  // not stored in userAccountControl: lockoutTime holds the state, 0 means unlocked.
+  // https://learn.microsoft.com/troubleshoot/windows-server/active-directory/useraccountcontrol-manipulate-account-properties#list-of-property-flags
   LockoutTime := UserData.Attributes.Find('lockoutTime').GetRaw();
 
   if not AResetPasswordCallback((LockoutTime <> '') and (LockoutTime <> '0'), NewPassword, UserMustChangePassword, UnlockAccount) then
