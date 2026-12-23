@@ -68,6 +68,7 @@ type
     Action_Next: TAction;
     Action_Parent: TAction;
     Action_Property: TAction;
+    Action_EditRecord: TAction;
     Action_Delete: TAction;
     Action_Refresh: TAction;
     ActionList_DNS: TActionList;
@@ -87,6 +88,7 @@ type
     MenuItem7: TMenuItem;
     MenuItem8: TMenuItem;
     MenuItem9: TMenuItem;
+    MenuItem_EditRecord: TMenuItem;
     PageControl1: TPageControl;
     Panel1: TPanel;
     Panel_Error: TPanel;
@@ -120,6 +122,8 @@ type
     TreeDNS: TTreeView;
     procedure Action_DeleteExecute(Sender: TObject);
     procedure Action_DeleteUpdate(Sender: TObject);
+    procedure Action_EditRecordExecute(Sender: TObject);
+    procedure Action_EditRecordUpdate(Sender: TObject);
     procedure Action_NewZoneExecute(Sender: TObject);
     procedure Action_NewZoneUpdate(Sender: TObject);
     procedure Action_NextExecute(Sender: TObject);
@@ -179,6 +183,9 @@ type
     /// open the new record wizard
     procedure DoNewRecord;
     /// open the property of the selected object
+    // Focused grid row when it is a single record the record dialog can edit, else nil
+    function GetEditableRecord: PDocVariantData;
+    procedure DoEditRecord;
     procedure DoOpenProperty;
     /// refresh the selected node
     procedure DoRefresh;
@@ -231,6 +238,7 @@ uses
   mormot.net.dns,
   mormot.core.text,
   uvisselectnewrecordtype,
+  uvisnewresourcerecord,
   ucommon,
   ucommonui,
   utheme,
@@ -439,6 +447,39 @@ begin
     FreeAndNil(Vis);
     DoRefresh;
   end;
+end;
+
+function TFrmModuleDNS.GetEditableRecord: PDocVariantData;
+begin
+  result := nil;
+  if (GridDNS.SelectedCount <> 1) or not Assigned(GridDNS.FocusedNode) then
+    Exit;
+  result := GridDNS.GetNodeAsPDocVariantData(GridDNS.FocusedNode);
+  if Assigned(result) and not (result^.Exists('rawdata') and
+     TVisNewResourceRecord.CanEdit(result^.I['_type'])) then
+    result := nil;
+end;
+
+procedure TFrmModuleDNS.DoEditRecord;
+var
+  RowData: PDocVariantData;
+  Vis: TVisNewResourceRecord;
+  ObjectDN: RawUtf8;
+  IsSaved: Boolean;
+begin
+  RowData := GetEditableRecord;
+  if not Assigned(RowData) then
+    Exit;
+
+  ObjectDN := RowData^.U['objectName'];
+  Vis := TVisNewResourceRecord.Create(Self, TDnsResourceRecord(RowData^.I['_type']), 0, LdapClient, GetParentDN(ObjectDN), '');
+  try
+    IsSaved := Vis.Edit(ObjectDN, RowData^.S['rawdata']) and (Vis.ShowModal = mrOK);
+  finally
+    FreeAndNil(Vis);
+  end;
+  if IsSaved then
+    DoRefresh;
 end;
 
 procedure TFrmModuleDNS.DoOpenProperty;
@@ -836,6 +877,12 @@ begin
   if not Assigned(NodeData) then
     Exit;
 
+  if Assigned(GetEditableRecord) then
+  begin
+    DoEditRecord;
+    Exit;
+  end;
+
   if Assigned(TreeDNS.Selected) then
   begin
     if NodeData^.S['name'] = rsDNSSameAsParentFolder then
@@ -1050,6 +1097,16 @@ end;
 procedure TFrmModuleDNS.Action_DeleteUpdate(Sender: TObject);
 begin
   Action_Delete.Enabled := (GridDNS.Focused) and (GridDNS.SelectedCount > 0);
+end;
+
+procedure TFrmModuleDNS.Action_EditRecordExecute(Sender: TObject);
+begin
+  DoEditRecord;
+end;
+
+procedure TFrmModuleDNS.Action_EditRecordUpdate(Sender: TObject);
+begin
+  Action_EditRecord.Enabled := Assigned(LdapClient) and LdapClient.Connected and Assigned(GetEditableRecord);
 end;
 
 procedure TFrmModuleDNS.Action_NewZoneExecute(Sender: TObject);
