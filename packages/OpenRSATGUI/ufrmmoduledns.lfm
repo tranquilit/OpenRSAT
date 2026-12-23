@@ -693,6 +693,11 @@ object FrmModuleDNS: TFrmModuleDNS
       OnExecute = Action_PropertyExecute
       OnUpdate = Action_PropertyUpdate
     end
+    object Action_EditRecord: TAction
+      Caption = 'Edit Record'
+      OnExecute = Action_EditRecordExecute
+      OnUpdate = Action_EditRecordUpdate
+    end
     object Action_OtherNewRecords: TAction
       Caption = 'Other New Records'
       OnExecute = Action_OtherNewRecordsExecute
@@ -729,6 +734,9 @@ object FrmModuleDNS: TFrmModuleDNS
     end
     object Separator1: TMenuItem
       Caption = '-'
+    end
+    object MenuItem_EditRecord: TMenuItem
+      Action = Action_EditRecord
     end
     object MenuItem7: TMenuItem
       Action = Action_Delete

@@ -397,6 +397,7 @@ resourcestring
   rsDNSRecordMX = 'Mail Exchanger (MX)';
   rsDNSRecordPTR = 'Pointer (PTR)';
   rsDNSRecordSRV = 'Service Location (SRV)';
+  rsDNSEditRecord = 'Edit Resource Record';
 
   // DNS Record description
   rsDNSRecordADescription = 'Host address (A or AAAA) record. Maps a DNS domain name to a 32-bit IP version 4 address (RFC 1035) or a 128-bit IP version 6 address (RFC 1886).';

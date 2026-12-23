@@ -126,7 +126,10 @@ type
     fDistinguishedName: String;
     fDomainName: RawUtf8;
     fLog: TSynLogClass;
-
+    // Set by Edit(): the record value being replaced
+    fEditDN: RawUtf8;
+    fEditRaw: RawByteString;
+    fEditRecord: TDNSRecord;
 
     function UpdateFQDN(HostName: RawUtf8): RawUtf8;
 
@@ -142,6 +145,11 @@ type
   public
     constructor Create(TheOwner: TComponent; RecordType: TDnsResourceRecord; Serial: Cardinal; LdapClient: TRsatLdapClient; distinguishedName, dcPrefix: String); reintroduce;
 
+    // Record types this dialog can create and edit.
+    class function CanEdit(RecordType: Integer): Boolean;
+    // Switch to edit mode: load the dnsRecord value RawData of ObjectDN,
+    // OK then replaces that value instead of adding a new one.
+    function Edit(const ObjectDN: RawUtf8; const RawData: RawByteString): Boolean;
   end;
 
 implementation
@@ -174,6 +182,8 @@ begin
   DnsRecord.TtlSeconds := $e10; // To be defined
   DnsRecord.Reserved := $00;
   DnsRecord.Timestamp := $00;   // To be defined
+  if fEditDN <> '' then
+    DnsRecord := fEditRecord; // keep TTL, serial, rank... of the edited record
 
   case fRecordType of
     drrA: OKExecuteA(DnsRecord);
@@ -280,7 +290,17 @@ begin
 
   Len := DNSRecordRecordToBytes(PByteArray(@BytesArray[0])^, dnsRecord);
 
-  ARawByteString := Copy(String(@BytesArray[0]), 0, Len);
+  FastSetRawByteString(ARawByteString, @BytesArray[0], Len);
+
+  if fEditDN <> '' then
+  begin
+    result := (ARawByteString = fEditRaw) or fLdapClient.Modify(fEditDN, [
+      Modifier(lmoDelete, 'dnsRecord', fEditRaw),
+      Modifier(lmoAdd, 'dnsRecord', ARawByteString)]);
+    if not result and Assigned(fLog) then
+      fLog.Add.Log(sllError, 'Ldap Modify Error: %', [fLdapClient.ResultString], Self);
+    Exit;
+  end;
 
   BakOnError := fLdapClient.OnError;
   fLdapClient.OnError := nil;
@@ -467,6 +487,92 @@ begin
     PageControl1.ActivePage.TabVisible := True
   else
     Close;
+end;
+
+class function TVisNewResourceRecord.CanEdit(RecordType: Integer): Boolean;
+begin
+  case RecordType of
+    Ord(drrA), Ord(drrCNAME), Ord(drrPTR), Ord(drrMX), Ord(drrSRV):
+      result := True;
+  else
+    result := False;
+  end;
+end;
+
+function TVisNewResourceRecord.Edit(const ObjectDN: RawUtf8;
+  const RawData: RawByteString): Boolean;
+var
+  pairs: TNameValueDNs;
+  Host: RawUtf8;
+  Data: PByteArray;
+  MX: TRRMX;
+  SRV: TRRSRV;
+  p: SizeInt;
+begin
+  result := False;
+  if (Length(RawData) < 24) or
+     not DNSRecordBytesToRecord(fEditRecord, PByteArray(RawData)^) or
+     (fEditRecord.DataLength > Length(RawData) - 24) or
+     (fEditRecord.RecType <> Ord(fRecordType)) or
+     not CanEdit(fEditRecord.RecType) then
+    Exit;
+
+  Host := '';
+  if ParseDN(ObjectDN, pairs, True) and (Length(pairs) > 0) and (pairs[0].Value <> '@') then
+    Host := pairs[0].Value;
+  Data := PByteArray(@fEditRecord.RData[0]);
+
+  // The name is the LDAP object itself: only the record data can be edited
+  case fRecordType of
+    drrA:
+    begin
+      Edit_AHost.Text := Host;
+      Edit_AHost.Enabled := False;
+      Edit_AIPAddress.Text := DNSRRAToStringFromBytes(Data^);
+    end;
+    drrCNAME:
+    begin
+      Edit_CNAMEAlias.Text := Host;
+      Edit_CNAMEAlias.Enabled := False;
+      Edit_CNAMEFQDNTARGET.Text := DNSRRCNAMEToStringFromBytes(Data^);
+    end;
+    drrPTR:
+    begin
+      Edit_PTRHost.Text := Host;
+      Edit_PTRHost.Enabled := False;
+      Edit_PTRHostname.Text := DNSRRPTRToStringFromBytes(Data^);
+    end;
+    drrMX:
+    begin
+      if not DNSRRMXBytesToRecord(MX, Data^) then
+        Exit;
+      Edit_MXHost.Text := Host;
+      Edit_MXHost.Enabled := False;
+      Edit_MXMailServer.Text := DNSCOUNTNAMEToString(MX.Exchange);
+      Edit_MXPriority.Text := IntToStr(MX.Preference);
+    end;
+    drrSRV:
+    begin
+      if not DNSRRSRVBytesToRecord(SRV, Data^) then
+        Exit;
+      p := Pos('.', Host);
+      if p = 0 then
+        p := Length(Host) + 1;
+      ComboBox1.Text := Copy(Host, 1, p - 1);
+      ComboBox2.Text := Copy(Host, p + 1, MaxInt);
+      ComboBox1.Enabled := False;
+      ComboBox2.Enabled := False;
+      Edit2.Text := IntToStr(SRV.wPriority);
+      Edit3.Text := IntToStr(SRV.wWeight);
+      Edit4.Text := IntToStr(SRV.wPort);
+      Edit5.Text := DNSCOUNTNAMEToString(SRV.nameTarget);
+    end;
+  end;
+
+  fEditDN := ObjectDN;
+  fEditRaw := RawData;
+  Caption := rsDNSEditRecord;
+  result := True;
 end;
 
 end.
