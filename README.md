@@ -48,6 +48,7 @@ Features are split into different modules:
 * Create / edit / delete objects such as containers, groups, users, computers, and more.
 * View and edit an object's properties. You can see all the attributes of an object, its security information, LAPS, BitLocker, and more.
 * Search for an object in your Active Directory.
+* Save LDAP queries in the tree and run them again with one click.
 * Delegate control to others.
 
 ### DNS

@@ -59,6 +59,12 @@ type
   { TFrmModuleADUC }
 
   TFrmModuleADUC = class(TFrameModule)
+    Action_NewQuery: TAction;
+    Action_EditQuery: TAction;
+    Action_DeleteQuery: TAction;
+    MenuItem_NewQuery: TMenuItem;
+    MenuItem_EditQuery: TMenuItem;
+    MenuItem_DeleteQuery: TMenuItem;
     Action_NewPasswordSettings: TAction;
     Action_Rename: TAction;
     Action_NewPrinter: TAction;
@@ -279,6 +285,9 @@ type
     procedure Action_PropertiesExecute(Sender: TObject);
     procedure Action_PropertiesUpdate(Sender: TObject);
     procedure Action_RefreshExecute(Sender: TObject);
+    procedure Action_NewQueryExecute(Sender: TObject);
+    procedure Action_EditQueryExecute(Sender: TObject);
+    procedure Action_DeleteQueryExecute(Sender: TObject);
     procedure Action_RefreshUpdate(Sender: TObject);
     procedure Action_RenameExecute(Sender: TObject);
     procedure Action_RenameUpdate(Sender: TObject);
@@ -373,6 +382,12 @@ type
     procedure UpdateGridColumns;
     procedure UpdateGridADUC(ANode: TADUCTreeNode);
 
+    function NewSavedQueryNode: TADUCTreeNode;
+    procedure LoadSavedQueries;
+    procedure SaveSavedQueries;
+    // Open the query dialog. Create a new query if ANode is not assigned.
+    procedure EditSavedQuery(ANode: TADUCTreeNode);
+
     function GetSelectedObjects: TRawUtf8DynArray;
     function GetFocusedObject(OnlyContainer: Boolean = False): RawUtf8;
     function GetFocusedObjectClass: RawUtf8;
@@ -420,6 +435,7 @@ uses
   uvisnewobject,
   uvisdelegatecontrol,
   uvischangedn,
+  uvisnewquery,
   uvistaskresetpassword,
   uvischangedomaincontroller,
   uvisoperationmasters,
@@ -1463,6 +1479,38 @@ begin
   Action_Properties.Enabled := Assigned(LdapClient) and LdapClient.Connected and ((GridADUC.SelectedCount > 0) or (Assigned(TreeADUC.Selected)));
 end;
 
+procedure TFrmModuleADUC.Action_NewQueryExecute(Sender: TObject);
+begin
+  EditSavedQuery(nil);
+end;
+
+procedure TFrmModuleADUC.Action_EditQueryExecute(Sender: TObject);
+var
+  Node: TADUCTreeNode;
+begin
+  Node := (TreeADUC.Selected as TADUCTreeNode);
+  if not Assigned(Node) or not Node.IsQueryType or (Node = fADUCQueryNode) then
+    Exit;
+
+  EditSavedQuery(Node);
+end;
+
+procedure TFrmModuleADUC.Action_DeleteQueryExecute(Sender: TObject);
+var
+  Node: TADUCTreeNode;
+begin
+  Node := (TreeADUC.Selected as TADUCTreeNode);
+  if not Assigned(Node) or not Node.IsQueryType or (Node = fADUCQueryNode) then
+    Exit;
+
+  if MessageDlg(rsDelete, FormatUtf8(rsDeleteConfirm, [Node.Text]), mtConfirmation, mbYesNo, 0) <> mrYes then
+    Exit;
+
+  fADUCQueryNode.Selected := True;
+  TreeADUC.Items.Delete(Node);
+  SaveSavedQueries;
+end;
+
 procedure TFrmModuleADUC.Action_RefreshUpdate(Sender: TObject);
 begin
   Action_Refresh.Enabled := {Active and} Assigned(LdapClient) and LdapClient.Connected();
@@ -1977,6 +2025,12 @@ begin
     end;
     atntGPO: VisibleItems := Concat(VisibleItems, [MenuItem_EnableGPO,
       MenuItem_DisableGPO, MenuItem_EnforceGPO]);
+    atntQuery:
+      if (TreeADUC.Selected = fADUCQueryNode) then
+        VisibleItems := Concat(VisibleItems, [MenuItem_NewQuery])
+      else
+        VisibleItems := Concat(VisibleItems, [MenuItem_EditQuery,
+          MenuItem_DeleteQuery, MenuItem_Refresh]);
   end;
 
   Handled := not Assigned(LdapClient) or not LdapClient.Connected;
@@ -2725,6 +2779,15 @@ begin
      (fUpdating > 0) then
     Exit;
 
+  // Query nodes are not LDAP objects: there is nothing to refresh,
+  // but make sure the domainNode exists.
+  if Assigned(Node) and Node.IsQueryType then
+  begin
+    if Assigned(fADUCDomainNode) then
+      Exit;
+    Node := nil;
+  end;
+
   // Fallback to domainNode
   if not Assigned(Node) then
     Node := fADUCDomainNode;
@@ -2939,6 +3002,7 @@ var
   GridNode: PVirtualNode;
   DistinguishedName, FocusedRowDN, Filter: String;
   NodeData: TADUCTreeNodeObject;
+  QueryData: TADUCTreeNodeQuery;
   PageCount: Integer;
   SearchText: RawUtf8;
 begin
@@ -2951,15 +3015,27 @@ begin
     Exit;
   end;
 
+  QueryData := ANode.GetNodeDataQuery;
+  if Assigned(QueryData) and
+     ((QueryData.BaseDN = '') or not Assigned(LdapClient) or not LdapClient.Connected) then
+  begin
+    // Saved queries folder, or not connected: nothing to list.
+    GridADUC.Clear;
+    Exit;
+  end;
+
   NodeData := ANode.GetNodeDataObject;
-  if not Assigned(NodeData) then
+  if not Assigned(NodeData) and not Assigned(QueryData) then
   begin
     if Assigned(fLog) then
       fLog.Add.Log(sllWarning, 'No node data', Self);
     Exit;
   end;
 
-  DistinguishedName := NodeData.DistinguishedName;
+  if Assigned(QueryData) then
+    DistinguishedName := QueryData.BaseDN
+  else
+    DistinguishedName := NodeData.DistinguishedName;
 
   SelectedRows := GridADUC.SelectedRows;
   FocusedRowDN := '';
@@ -2972,7 +3048,7 @@ begin
   PageCount := 0;
 
   Filter := '';
-  if not fModuleAduc.RSAT.RSATOption.AdvancedView then
+  if not Assigned(QueryData) and not fModuleAduc.RSAT.RSATOption.AdvancedView then
     Filter := FormatUtf8('%(|(!(showInAdvancedViewOnly=*))(showInAdvancedViewOnly=FALSE))', [Filter]);
   if TisSearchEdit_GridADUC.Text <> '' then
   begin
@@ -2980,7 +3056,9 @@ begin
     Filter := FormatUtf8('%(|(name=%)(name=*%)(name=%*)(name=*%*))', [Filter, SearchText, SearchText, SearchText, SearchText]);
   end;
 
-  if (fModuleAduc.ADUCOption.GridFilter <> '') then
+  if Assigned(QueryData) then
+    Filter := FormatUtf8('%%', [Filter, QueryData.QueryString])
+  else if (fModuleAduc.ADUCOption.GridFilter <> '') then
     Filter := FormatUtf8('%(%)', [Filter, fModuleAduc.ADUCOption.GridFilter]);
 
   if (Filter <> '') then
@@ -2988,13 +3066,18 @@ begin
 
   LdapClient.SearchBegin();
   try
-    if CheckBox_IncludeSubContainer.Checked then
+    if (Assigned(QueryData) and QueryData.IncludeSubContainers) or
+       (not Assigned(QueryData) and CheckBox_IncludeSubContainer.Checked) then
       LdapClient.SearchScope := lssWholeSubtree
     else
       LdapClient.SearchScope := lssSingleLevel;
     repeat
       if not LdapClient.Search(DistinguishedName, False, Filter, Concat(fModuleAduc.ADUCOption.GridAttributesFilter, ['userAccountControl'])) then
+      begin
+        if Assigned(QueryData) then
+          ShowLdapSearchError(LdapClient);
         Exit;
+      end;
       OnSearchEventFillGrid(LdapClient);
     until (LdapClient.SearchCookie = '') or (LdapClient.SearchPageCount >= fModuleAduc.ADUCOption.SearchPageSize);
   finally
@@ -3021,6 +3104,110 @@ begin
     GridNode := GridADUC.GetNext(GridNode);
   end;
   GridADUC.Refresh;
+end;
+
+function TFrmModuleADUC.NewSavedQueryNode: TADUCTreeNode;
+begin
+  result := (TreeADUC.Items.AddChild(fADUCQueryNode, '') as TADUCTreeNode);
+  result.NodeType := atntQuery;
+  result.ImageIndex := Ord(ileSearch);
+  result.SelectedIndex := result.ImageIndex;
+end;
+
+procedure TFrmModuleADUC.LoadSavedQueries;
+var
+  Queries: TDocVariantData;
+  Item: PDocVariantData;
+  Node: TADUCTreeNode;
+  Query: TADUCTreeNodeQuery;
+begin
+  if not Queries.InitJson(fModuleAduc.ADUCOption.SavedQueries, JSON_FAST) then
+    Exit;
+
+  for Item in Queries.Objects do
+  begin
+    if (Item^.U['name'] = '') or (Item^.U['baseDN'] = '') then
+      continue;
+
+    Node := NewSavedQueryNode;
+    Query := Node.GetNodeDataQuery;
+    Query.Name := Item^.U['name'];
+    Query.Description := Item^.U['description'];
+    Query.BaseDN := Item^.U['baseDN'];
+    Query.QueryString := Item^.U['queryString'];
+    Query.IncludeSubContainers := Item^.B['includeSubContainers'];
+    Node.Text := Query.Name;
+  end;
+end;
+
+procedure TFrmModuleADUC.SaveSavedQueries;
+var
+  Queries, Item: TDocVariantData;
+  Query: TADUCTreeNodeQuery;
+  i: Integer;
+begin
+  Queries.InitArray([], JSON_FAST);
+  for i := 0 to Pred(fADUCQueryNode.Count) do
+  begin
+    Query := (fADUCQueryNode.Items[i] as TADUCTreeNode).GetNodeDataQuery;
+    if not Assigned(Query) then
+      continue;
+
+    Item.InitFast(dvObject);
+    Item.U['name'] := Query.Name;
+    Item.U['description'] := Query.Description;
+    Item.U['baseDN'] := Query.BaseDN;
+    Item.U['queryString'] := Query.QueryString;
+    Item.B['includeSubContainers'] := Query.IncludeSubContainers;
+    Queries.AddItem(variant(Item));
+    Item.Clear;
+  end;
+
+  fModuleAduc.ADUCOption.SavedQueries := Queries.ToJson;
+  fModuleAduc.ADUCOption.Save(OptionFilePath);
+end;
+
+procedure TFrmModuleADUC.EditSavedQuery(ANode: TADUCTreeNode);
+var
+  Vis: TVisNewQuery;
+  Query: TADUCTreeNodeQuery;
+begin
+  Vis := TVisNewQuery.Create(Self, LdapClient);
+  try
+    if Assigned(ANode) then
+    begin
+      Query := ANode.GetNodeDataQuery;
+      Vis.Caption := rsEditQuery;
+      Vis.QueryName := Query.Name;
+      Vis.Description := Query.Description;
+      Vis.QueryRoot := Query.BaseDN;
+      Vis.QueryString := Query.QueryString;
+      Vis.IncludeSubContainers := Query.IncludeSubContainers;
+    end;
+
+    if Vis.ShowModal <> mrOK then
+      Exit;
+
+    if not Assigned(ANode) then
+      ANode := NewSavedQueryNode;
+    Query := ANode.GetNodeDataQuery;
+    Query.Name := Vis.QueryName;
+    Query.Description := Vis.Description;
+    Query.BaseDN := Vis.QueryRoot;
+    Query.QueryString := Vis.QueryString;
+    Query.IncludeSubContainers := Vis.IncludeSubContainers;
+    ANode.Text := Query.Name;
+  finally
+    FreeAndNil(Vis);
+  end;
+
+  SaveSavedQueries;
+
+  fADUCQueryNode.Expand(False);
+  if ANode.Selected then
+    UpdateGridADUC(ANode)
+  else
+    ANode.Selected := True;
 end;
 
 function TFrmModuleADUC.GetSelectedObjects: TRawUtf8DynArray;
@@ -3414,8 +3601,10 @@ begin
   fADUCRootNode.SelectedIndex := fADUCRootNode.ImageIndex;
 
   fADUCQueryNode := (TreeADUC.Items.AddChild(fADUCRootNode, 'Saved Query') as TADUCTreeNode);
+  fADUCQueryNode.NodeType := atntQuery; // No BaseDN: folder of the saved queries
   fADUCQueryNode.ImageIndex := Ord(ileADContainer);
   fADUCQueryNode.SelectedIndex := fADUCQueryNode.ImageIndex;
+  LoadSavedQueries;
 
   fADUCDomainNode := nil;
 
