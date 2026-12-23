@@ -948,6 +948,18 @@ object FrmModuleADUC: TFrmModuleADUC
       Caption = 'Password settings'
       OnExecute = Action_NewPasswordSettingsExecute
     end
+    object Action_NewQuery: TAction
+      Caption = 'New Query'
+      OnExecute = Action_NewQueryExecute
+    end
+    object Action_EditQuery: TAction
+      Caption = 'Edit Query'
+      OnExecute = Action_EditQueryExecute
+    end
+    object Action_DeleteQuery: TAction
+      Caption = 'Delete Query'
+      OnExecute = Action_DeleteQueryExecute
+    end
   end
   object PopupMenu1: TPopupMenu
     Images = CoreDataModule.ImageList1
@@ -1031,6 +1043,15 @@ object FrmModuleADUC: TFrmModuleADUC
     end
     object Separator4: TMenuItem
       Caption = '-'
+    end
+    object MenuItem_NewQuery: TMenuItem
+      Action = Action_NewQuery
+    end
+    object MenuItem_EditQuery: TMenuItem
+      Action = Action_EditQuery
+    end
+    object MenuItem_DeleteQuery: TMenuItem
+      Action = Action_DeleteQuery
     end
     object MenuItem_ShowObjectLocation: TMenuItem
       Action = Action_ShowObjectLocation

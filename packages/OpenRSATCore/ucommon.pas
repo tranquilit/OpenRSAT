@@ -159,6 +159,7 @@ resourcestring
   rsNewObjectSharedFolder = 'New object - Shared Folder';
   rsNewObjectSubnet = 'New object - Subnet';
   rsNewObjectUser = 'New object - User';
+  rsEditQuery = 'Edit Query';
   rsCopyObjectUser = 'Copy object - User';
   rsCopyUserAddGroupFailed = 'Could not add the new user to the group "%": %';
   rsNewObjectPrinter = 'New object - Printer';

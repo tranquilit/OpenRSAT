@@ -31,9 +31,11 @@ type
     fTreeObjectClasses: TRawUtf8DynArray;
     fShowGPO: Boolean;
     fGridAttributesFilter: TRawUtf8DynArray;
+    fSavedQueries: RawUtf8;
 
     procedure SetGridAttributesFilter(AValue: TRawUtf8DynArray);
     procedure SetGridFilter(AValue: RawUtf8);
+    procedure SetSavedQueries(AValue: RawUtf8);
     procedure SetSearchPageSize(AValue: Integer);
     procedure SetShowGPO(AValue: Boolean);
     procedure SetTreeFilter(AValue: RawUtf8);
@@ -52,6 +54,8 @@ type
     property TreeObjectClasses: TRawUtf8DynArray read fTreeObjectClasses write SetTreeObjectClasses;
     property ShowGPO: Boolean read fShowGPO write SetShowGPO;
     property GridAttributesFilter: TRawUtf8DynArray read FGridAttributesFilter write SetGridAttributesFilter;
+    // Saved queries of the ADUC tree, as a JSON array.
+    property SavedQueries: RawUtf8 read fSavedQueries write SetSavedQueries;
 
   /// TOption
   public
@@ -84,6 +88,15 @@ begin
   if FGridAttributesFilter = AValue then
     Exit;
   fGridAttributesFilter := AValue;
+
+  fChanged := True;
+end;
+
+procedure TModuleADUCOption.SetSavedQueries(AValue: RawUtf8);
+begin
+  if fSavedQueries = AValue then
+    Exit;
+  fSavedQueries := AValue;
 
   fChanged := True;
 end;
@@ -178,6 +191,7 @@ begin
   fTreeObjectClasses := TRawUtf8DynArray(IniFile.ReadString(Section, 'TreeObjectClasses', DEFAULT_TREE_OBJECT_CLASSES).Split(';'));
   fShowGPO := IniFile.ReadBool(Section, 'ShowGPO', False);
   fGridAttributesFilter := TRawUtf8DynArray(IniFile.ReadString(Section, 'GridAttributesFilter', DEFAULT_GRID_ATTRIBUTES_FILTER).Split(';'));
+  fSavedQueries := IniFile.ReadString(Section, 'SavedQueries', '');
 
   fChanged := False;
   if fVersion < CURRENT_VERSION then
@@ -198,6 +212,7 @@ begin
   IniFile.WriteString(SECTION, 'TreeObjectClasses', String.Join(';', TStringArray(fTreeObjectClasses)));
   IniFile.WriteBool(SECTION, 'ShowGPO', fShowGPO);
   IniFile.WriteString(SECTION, 'GridAttributesFilter', String.Join(';', TStringArray(fGridAttributesFilter)));
+  IniFile.WriteString(SECTION, 'SavedQueries', fSavedQueries);
 
   fChanged := False;
 end;
