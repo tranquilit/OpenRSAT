@@ -3053,7 +3053,7 @@ begin
   if TisSearchEdit_GridADUC.Text <> '' then
   begin
     SearchText := LdapEscape(TisSearchEdit_GridADUC.Text);
-    Filter := FormatUtf8('%(|(name=%)(name=*%)(name=%*)(name=*%*))', [Filter, SearchText, SearchText, SearchText, SearchText]);
+    Filter := FormatUtf8('%(|(name=%)(name=*%)(name=%*)(name=*%*)(sAMAccountName=*%*))', [Filter, SearchText, SearchText, SearchText, SearchText, SearchText]);
   end;
 
   if Assigned(QueryData) then
