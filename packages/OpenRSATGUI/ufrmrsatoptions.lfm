@@ -82,6 +82,7 @@ object FrmRSATOption: TFrmRSATOption
       'el'
       'pl'
       'de'
+      'it'
     )
     ReadOnly = True
     Style = csDropDownList

@@ -67,7 +67,7 @@ echo "Copy desktop file."
 cp ./OpenRSAT.desktop $BUILDDIR/usr/share/applications/
 
 echo "Copy locale files."
-for l in en fr pl el de
+for l in en fr pl el de it
 do
   [ -f "../../../languages/OpenRSAT.$l.po" ] || (echo "../../../languages/OpenRSAT.$l.po does not exists." && exit)
   install -D -m 644 "../../../languages/OpenRSAT.$l.po" "$BUILDDIR/usr/share/locale/$l/LC_MESSAGES/OpenRSAT.po"
