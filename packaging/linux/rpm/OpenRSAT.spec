@@ -17,6 +17,7 @@ Source4:        OpenRSAT.fr.po
 Source5:        OpenRSAT.pl.po
 Source6:        OpenRSAT.el.po
 Source7:        OpenRSAT.de.po
+Source8:        OpenRSAT.it.po
 
 Requires:	bash, gtk2
 
@@ -38,6 +39,7 @@ install -Dpm0644 %{SOURCE4} %{buildroot}/usr/share/locale/fr/LC_MESSAGES/OpenRSA
 install -Dpm0644 %{SOURCE5} %{buildroot}/usr/share/locale/pl/LC_MESSAGES/OpenRSAT.po
 install -Dpm0644 %{SOURCE6} %{buildroot}/usr/share/locale/el/LC_MESSAGES/OpenRSAT.po
 install -Dpm0644 %{SOURCE7} %{buildroot}/usr/share/locale/de/LC_MESSAGES/OpenRSAT.po
+install -Dpm0644 %{SOURCE8} %{buildroot}/usr/share/locale/it/LC_MESSAGES/OpenRSAT.po
 
 %files
 /opt/openrsat/OpenRSAT
@@ -48,6 +50,7 @@ install -Dpm0644 %{SOURCE7} %{buildroot}/usr/share/locale/de/LC_MESSAGES/OpenRSA
 /usr/share/locale/pl/LC_MESSAGES/OpenRSAT.po
 /usr/share/locale/el/LC_MESSAGES/OpenRSAT.po
 /usr/share/locale/de/LC_MESSAGES/OpenRSAT.po
+/usr/share/locale/it/LC_MESSAGES/OpenRSAT.po
 
 %post
 rm -rf /usr/bin/OpenRSAT
